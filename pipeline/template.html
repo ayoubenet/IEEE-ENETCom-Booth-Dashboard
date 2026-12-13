@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IEEE ENET'Com SB 2026</title>
+<meta name="claude:search" content="An interactive analytics dashboard of the IEEE ENET'Com Student Branch's 2026 activity register. Visitors filter 105 events by unit, type, format, month and venue, and every chart, table and figure updates together: activity timeline, unit-by-type heatmap, collaboration matrix between units, venue breakdown, unit scorecard and event table. Clean white cards on a pale blue ground with a navy header. Also a BI dashboard, kiosk analytics screen or annual activity report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f9,#0a142e);--sf:light-dark(#ffffff,#13234a);--sf2:light-dark(#f4f7fc,#182b57);
+--ink:light-dark(#0e1b3d,#eef3ff);--ink2:light-dark(#55627f,#a9b8dc);--grid:light-dark(#e4eaf4,#24375f);
+--s1:light-dark(#2563eb,#5b8cff);--s2:light-dark(#f26b1d,#e8702c);--ghost:light-dark(#dfe6f2,#243660);
+--dim:light-dark(#b9c8e6,#33497a);--h0:light-dark(#eef3fe,#182850);--h1:light-dark(#12307a,#a8c6ff);--hiink:light-dark(#ffffff,#0a142e);
+--glass:light-dark(rgba(238,242,249,.78),rgba(10,20,46,.78));--navy:#12307a;--r:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,a{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none;user-select:none;max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--s2);outline-offset:2px}
+h1,h2,h3,p{margin:0}a{color:inherit}
+.wrap{max-width:1360px;margin:0 auto;padding:0 max(14px,2.4vw)}
+.num{font-variant-numeric:tabular-nums}
+.mute{color:var(--ink2)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none;box-shadow:0 0 0 1px light-dark(transparent,rgba(255,255,255,.4))}
+
+/* header */
+#top{background:var(--navy);color:#fff;padding:18px 0 16px}
+#top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#top img{width:44px;height:44px;background:#fff;border-radius:12px;padding:4px;object-fit:contain;flex:none}
+#top h1{font:700 clamp(20px,2.4vw,28px)/1.1 Unbounded,Inter,sans-serif;letter-spacing:-.02em}
+#top p{opacity:.85;font-size:15px;margin-top:4px;max-width:70ch}
+#top .src{margin-left:auto;font-size:14px;opacity:.75;text-align:right}
+
+/* filter bar: one row of controls that scopes everything below */
+#fbar{position:sticky;top:0;z-index:20;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--grid)}
+#fbar .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-top:10px;padding-bottom:10px}
+.fg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fg>span{font-size:13px;color:var(--ink2);font-weight:600;margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--grid);background:var(--sf);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--sf);border-color:var(--ink)}
+.act{background:var(--s1);color:#fff;border-color:var(--s1)}
+#fstat{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:14px}
+#reset{color:var(--s1);font-weight:700;min-height:40px;padding:0 6px}
+#reset[hidden]{display:none}
+
+/* grid */
+main{padding:16px 0 40px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1100px){.c4,.c5,.c7,.c8{grid-column:span 12}}
+@media(max-width:760px){.c6{grid-column:span 12}}
+.card{background:var(--sf);border-radius:var(--r);padding:18px 20px 20px;box-shadow:0 1px 2px rgba(14,33,86,.06),0 10px 28px -18px rgba(14,33,86,.3)}
+.ch{display:flex;gap:12px;align-items:start;justify-content:space-between;margin-bottom:14px}
+.ch h2{font-size:18px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+.ch p{font-size:14px;color:var(--ink2);margin-top:3px}
+.tv{flex:none;font-size:13px;font-weight:600;color:var(--ink2);border:1px solid var(--grid);border-radius:999px;padding:4px 10px;min-height:32px}
+.tv[aria-pressed=true]{color:var(--ink);background:var(--sf2)}
+.note{font-size:13px;color:var(--ink2);margin-top:10px}
+
+/* KPI tiles */
+.kpis{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.kpi{display:flex;flex-direction:column;gap:2px}.kpi>:last-child{margin-top:auto;padding-top:6px}
+.kpi .l{font-size:14px;color:var(--ink2);font-weight:600}
+.kpi .v{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:6px}
+.kpi .s{font-size:13px;color:var(--ink2)}
+.kpi.hero .v{font-size:60px;line-height:1}
+.spark{display:flex;align-items:end;gap:3px;height:34px;margin-top:10px}
+.spark i{flex:1;max-width:12px;background:var(--dim);border-radius:2px 2px 0 0;min-height:2px}
+.spark i.on{background:var(--s1)}
+.seg{display:flex;gap:2px;height:8px;margin:10px 0 6px}
+.seg i{border-radius:999px}
+.leg{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}.leg span{display:inline-flex;gap:5px;align-items:center}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi.hero{grid-row:span 2}}
+@media(max-width:620px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.hero{grid-column:span 2;grid-row:auto}}
+
+/* month columns */
+.mplot{position:relative;height:230px;margin-left:30px}
+.mplot .gl{position:absolute;left:0;right:0;border-top:1px solid var(--grid)}
+.mplot .gl span{position:absolute;right:calc(100% + 8px);top:-9px;font-size:12px;color:var(--ink2)}
+#mcols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));touch-action:pan-y;cursor:crosshair}
+.mc{position:relative;height:100%;cursor:inherit}
+.mc i,.mc b{position:absolute;bottom:0;left:50%;width:min(24px,64%);transform:translateX(-50%);border-radius:4px 4px 0 0;transition:height .3s cubic-bezier(.2,.8,.2,1),background-color .15s}
+.mc i{background:var(--ghost)}
+.mc b{background:var(--s1)}
+.mc.out b{background:var(--dim)}
+.mc.sel{background:color-mix(in oklab,var(--s1) 7%,transparent)}
+.mc em{position:absolute;left:0;right:0;text-align:center;font-style:normal;font-size:13px;font-weight:700}
+.mx b{font-weight:400}@media(max-width:520px){.mx b{display:none}.mx span::after{content:attr(data-s)}}
+.mx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:6px 0 0 30px;font-size:13px;color:var(--ink2);text-align:center}
+
+/* horizontal bars */
+.hb{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3em;gap:10px;align-items:center;width:100%;min-height:36px;font-size:14px}
+.hb .tr{height:16px;position:relative}
+.hb .tr i{position:absolute;inset:0 auto 0 0;background:var(--s1);border-radius:0 4px 4px 0;transition:width .3s cubic-bezier(.2,.8,.2,1)}
+.hb.out .tr i{background:var(--dim)}
+.hb b{font-weight:700}
+.hb .nm{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+.hb.wide{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 3em}
+.names{font-size:13px;color:var(--ink2);margin:-2px 0 8px;line-height:1.4}
+
+/* heat grids */
+.hm{display:grid;gap:2px;font-size:13px}
+.hm .hd{color:var(--ink2);font-weight:600;text-align:center;align-self:end;padding-bottom:4px;line-height:1.2}
+.hm .rl{display:flex;align-items:center;gap:6px;font-weight:600;padding-right:6px;font-size:14px}
+.hm .cell{min-height:38px;border-radius:4px;display:grid;place-items:center;font-weight:700;font-size:14px;transition:opacity .15s}
+.hm .cell.hi{color:var(--hiink)}
+.hm .cell.off{opacity:.3}
+.hm .void{min-height:38px}
+.hm .dg{min-height:38px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ink2)}
+.scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-top:10px}
+.scale i{width:120px;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--h0),var(--h1))}
+
+/* tables */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--ink2);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
+th button{font-weight:600;min-height:32px}
+th button[aria-sort]::after{content:" ↓"}th button[aria-sort=ascending]::after{content:" ↑"}
+td{padding:9px 10px;border-bottom:1px solid var(--grid);vertical-align:middle}
+td.r,th.r{text-align:right}
+tr.go{cursor:pointer}
+tr.go:hover td{background:var(--sf2)}
+tr.go:active td{background:color-mix(in oklab,var(--s1) 10%,var(--sf))}
+tr.cur td{background:color-mix(in oklab,var(--s1) 8%,var(--sf))}
+.mini{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:var(--s1);vertical-align:middle;margin-right:8px}
+.u{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;margin-right:8px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--sf2);white-space:nowrap}
+#q{font:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--grid);background:var(--sf);color:var(--ink);min-height:44px;width:min(320px,100%)}
+@media(max-width:760px){.hideS{display:none}}.showS{display:none;font-size:13px;color:var(--ink2);margin-top:2px}@media(max-width:760px){.showS{display:block}}
+#more{margin-top:12px;color:var(--s1);font-weight:700;min-height:44px}
+
+/* press feedback, hover only where real hover exists */
+:is(.chip,.hb,.cell,.tv,#reset,.btn,#sclose,.kbtn){transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .15s}
+@media (prefers-reduced-motion:no-preference){:is(.chip,.hb,.cell,.tv,.btn,#sclose,.kbtn):active{transform:scale(.97);transition-duration:60ms}}
+@media (hover:hover){.hb:hover .tr i{filter:brightness(1.12)}.cell:hover{outline:2px solid var(--ink);outline-offset:-2px}.mc:hover i{background:var(--dim)}}
+
+/* tooltip */
+#tip{position:fixed;z-index:70;pointer-events:none;background:var(--ink);color:var(--sf);border-radius:10px;padding:8px 12px;font-size:13px;max-width:260px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#tip.on{opacity:1;transform:none}
+#tip strong{display:block;font-size:16px}
+
+/* side sheet: slides in from the right, leaves to the right, follows the finger */
+#scrim{position:fixed;inset:0;z-index:50;background:rgba(6,16,44,.45);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
+#scrim.on{opacity:1;visibility:visible;transition:opacity .3s}
+#sheet{position:fixed;z-index:51;top:0;right:0;bottom:0;width:min(580px,100vw);background:var(--sf);box-shadow:-20px 0 60px -20px rgba(6,16,44,.45);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;transform:translateX(105%);visibility:hidden;transition:transform .45s cubic-bezier(.32,.72,0,1),visibility 0s linear .45s}
+#sheet.on{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.32,.72,0,1)}
+#sheet.drag{transition:none}
+#sclose{position:sticky;top:12px;float:right;margin:12px 12px -56px 0;z-index:2;width:44px;height:44px;border-radius:50%;background:var(--sf);box-shadow:0 2px 10px rgba(0,0,0,.2);font-size:22px;text-align:center;color:var(--ink)}
+#sc .hero{aspect-ratio:16/9;background:var(--sf2)}
+#sc .hero img{width:100%;height:100%;object-fit:cover}
+#sc .hero.contain img{object-fit:contain}
+#sc .in{padding:22px 24px 32px;display:grid;gap:14px}
+#sc h2{font-size:clamp(22px,3vw,28px);line-height:1.15;letter-spacing:-.02em}
+#sc h3{font-size:15px;color:var(--ink2);margin-top:6px}
+#sc .meta{display:flex;gap:6px;flex-wrap:wrap}
+#sc .logo{height:120px;background:#fff;display:grid;place-items:center;padding:16px}
+#sc .logo img{max-height:88px;object-fit:contain}
+#sc .uk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#sc .uk div{background:var(--sf2);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--ink2)}
+#sc .uk b{display:block;font-size:22px;color:var(--ink);letter-spacing:-.02em}
+#sc dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px}
+#sc dt{color:var(--ink2)}#sc dd{margin:0;font-weight:600}
+#sc ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+#sc li{background:var(--sf2);border-radius:12px;padding:10px 12px;font-size:15px}
+#sc li b{display:block}
+#sc .kbtn{width:100%;background:var(--sf2);border-radius:12px;padding:10px 12px;font-size:15px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--s1);color:#fff;text-decoration:none;font-weight:700;width:max-content;max-width:100%}
+
+/* idle slideshow for the booth */
+#idle{position:fixed;inset:0;z-index:80;background:#08163a;color:#fff;cursor:pointer;visibility:hidden;opacity:0;transition:opacity .25s,visibility 0s linear .25s}
+#idle.on{visibility:visible;opacity:1;transition:opacity .6s}
+#idle img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}
+#idle img.on{opacity:.5}
+#idle .txt{position:absolute;left:max(24px,6vw);right:max(24px,6vw);bottom:max(40px,10vh);transition:opacity .3s}
+#idle .txt.out{opacity:0}
+#idle .big{font:700 clamp(64px,12vw,160px)/1 Inter,sans-serif;letter-spacing:-.04em}
+#idle h2{font-size:clamp(26px,4vw,48px);margin-top:10px;letter-spacing:-.02em;max-width:24ch;line-height:1.15}
+#idle p{margin-top:18px;font-size:20px;opacity:.85}
+
+@media (prefers-reduced-transparency:reduce){#fbar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){#fbar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:2px solid var(--ink)}.card{outline:1px solid var(--ink2)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-property:opacity,visibility,background-color,color!important}#sheet{transform:none!important}}
+@media(max-width:760px){#fbar{position:static}#fstat{margin-left:0}.mplot{height:190px}.hb{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2.6em}}
+footer{padding:0 0 32px;font-size:13px;color:var(--ink2)}
+</style>
+</head>
+<body>
+
+<header id="top"><div class="wrap">
+<img id="sblogo" alt="">
+<div><h1>IEEE ENET'Com SB · 2026 activity</h1><p>The 105 events behind the poster. Tap any bar, cell or row to filter everything on the page.</p></div>
+<div class="src">Source: 2026 activity register<br>and IEEE vTools</div>
+</div></header>
+
+<div id="fbar"><div class="wrap">
+<div class="fg" id="fu" role="group" aria-label="Unit"><span>Unit</span></div>
+<div class="fg" id="fc" role="group" aria-label="Type"><span>Type</span></div>
+<div class="fg" id="ff" role="group" aria-label="Format"><span>Format</span></div>
+<div class="fg" id="fx"></div>
+<div id="fstat"><span id="cnt" class="num" aria-live="polite"></span><button id="reset" hidden>Reset all</button></div>
+</div></div>
+
+<main class="wrap">
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+<section class="card c8" data-k="m"><div class="ch"><div><h2 id="t-m"></h2><p>Events per month. Drag across the months to filter. Grey shows all 105 events.</p></div><button class="tv" data-tbl="m" aria-pressed="false">Table</button></div><div id="b-m"></div></section>
+<section class="card c4" data-k="p"><div class="ch"><div><h2 id="t-p"></h2><p>Where events took place. Tap a venue to filter.</p></div><button class="tv" data-tbl="p" aria-pressed="false">Table</button></div><div id="b-p"></div></section>
+<section class="card c6" data-k="h"><div class="ch"><div><h2 id="t-h"></h2><p>Events per unit and type. Tap a cell to filter both.</p></div><button class="tv" data-tbl="h" aria-pressed="false">Table</button></div><div id="b-h"></div></section>
+<section class="card c6" data-k="x"><div class="ch"><div><h2 id="t-x"></h2><p>Events two units ran together. Tap a cell to see them.</p></div><button class="tv" data-tbl="x" aria-pressed="false">Table</button></div><div id="b-x"></div></section>
+<section class="card c12" data-k="s"><div class="ch"><div><h2>Unit scorecard</h2><p>Tap a unit for its team, flagship work and projects. Unit filters do not apply here, the others do.</p></div></div><div id="b-s" class="tw"></div></section>
+<section class="card c6" data-k="a"><div class="ch"><div><h2 id="t-a"></h2><p>Largest headcounts. Tap an event for details.</p></div><button class="tv" data-tbl="a" aria-pressed="false">Table</button></div><div id="b-a"></div></section>
+<section class="card c6" data-k="r"><div class="ch"><div><h2 id="t-r"></h2><p>Partner organisations named in the register, by type. Follows the unit filter.</p></div><button class="tv" data-tbl="r" aria-pressed="false">Table</button></div><div id="b-r"></div></section>
+<section class="card c6" data-k="w"><div class="ch"><div><h2 id="t-w"></h2><p>Who awarded them. Follows the unit filter.</p></div><button class="tv" data-tbl="w" aria-pressed="false">Table</button></div><div id="b-w"></div></section>
+<section class="card c6" data-k="j"><div class="ch"><div><h2 id="t-j"></h2><p>Tap a project for the team and the tech. Follows the unit filter.</p></div></div><div id="b-j" class="tw"></div></section>
+<section class="card c12" data-k="e"><div class="ch" style="flex-wrap:wrap"><div><h2 id="t-e"></h2><p>Every event in the current selection. Tap a row for details.</p></div><input id="q" type="search" placeholder="Search events" aria-label="Search events"></div><div id="b-e" class="tw"></div></section>
+</div>
+</main>
+<footer class="wrap"><p>Every figure here is computed from the 105 events of the 2026 activity register, so some totals differ from the poster, which uses the SAC report. Headcounts were recorded for 25 events. Join us: enetcom.ieee.tn · enetcom@ieee.tn</p></footer>
+
+<div id="tip" role="tooltip"></div>
+<div id="scrim"></div>
+<aside id="sheet" role="dialog" aria-modal="true" aria-labelledby="st"><button id="sclose" aria-label="Close">×</button><div id="sc"></div></aside>
+<div id="idle" aria-hidden="true"><img class="idimg" alt=""><img class="idimg" alt=""><div class="txt"><div class="big" id="idn"></div><h2 id="idt"></h2><p>Tap anywhere to explore the data</p></div></div>
+
+<script>
+const D=/*DATA*/null;
+const A=/*ASSETS*/null;
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const U={};D.units.forEach(u=>U[u.k]=u);
+const UK=D.units.map(u=>u.k);
+const CK=['Technical','Non-technical','Pre-U STEM','Professional','Humanitarian'];
+const CKS={'Technical':'Technical','Non-technical':'Non-tech','Pre-U STEM':'Pre-U STEM','Professional':'Profes&shy;sional','Humanitarian':'Humani&shy;tarian'};
+const ushort=k=>(U[k]||{}).short||k;
+const sw=k=>`<i class="sw" style="background:${(U[k]||{}).color||'#888'}"></i>`;
+const uTag=k=>`<span class="u">${sw(k)}${esc(ushort(k))}</span>`;
+const fdate=s=>{if(!s)return 'Date to confirm';const [y,m,d]=s.split('-').map(Number);return d+' '+MON[m-1]};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const memN=s=>String(s).match(/\d+/g).map(Number).reduce((a,b)=>a+b,0);
+
+function placeOf(e){
+ if(e.online)return 'Online';const l=e.loc||'';if(!l)return 'Not recorded';
+ if(/school|ecole|école|garderie|lycée/i.test(l))return 'Schools and kindergartens';
+ if(/ENET'Com/i.test(l))return "ENET'Com campus";
+ if(/technopole/i.test(l))return 'Sfax Technopole';
+ if(/youth|maison de jeunes/i.test(l))return 'Youth centres';
+ if(/mahdia|hammamet|tunis/i.test(l))return 'Outside Sfax';
+ return 'Elsewhere in Sfax';
+}
+const EV=D.events.map(e=>({...e,m:e.date?+e.date.slice(5,7):0,place:placeOf(e)}));
+const PLACES=['Online',"ENET'Com campus",'Elsewhere in Sfax','Schools and kindergartens','Sfax Technopole','Youth centres','Outside Sfax','Not recorded'];
+
+/* ---------- filter state: one slice for the whole page ---------- */
+const F0={u:'all',w:null,c:'all',f:'all',m0:null,m1:null,p:null};
+let F={...F0},Q='';
+const TV=new Set();
+const mr=()=>F.m0==null?null:[Math.min(F.m0,F.m1),Math.max(F.m0,F.m1)];
+function pass(e,skip=''){
+ if(!skip.includes('u')){if(F.u!=='all'&&!e.units.includes(F.u))return false;if(F.w&&!e.units.includes(F.w))return false}
+ if(!skip.includes('c')&&F.c!=='all'&&e.cat!==F.c)return false;
+ if(!skip.includes('f')&&F.f!=='all'&&(F.f==='online')!==e.online)return false;
+ if(!skip.includes('m')){const r=mr();if(r&&(!e.m||e.m<r[0]||e.m>r[1]))return false}
+ if(!skip.includes('p')&&F.p&&e.place!==F.p)return false;
+ return true;
+}
+const active=()=>JSON.stringify(F)!==JSON.stringify(F0);
+
+/* ---------- small builders ---------- */
+const tip=(v,l)=>` data-tv="${esc(v)}" data-tl="${esc(l)}"`;
+function table(head,rows,cls=[]){return `<div class="tw"><table><thead><tr>${head.map((h,i)=>`<th class="${cls[i]||''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${cls[i]||''} num">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function hbars(items,{key,cur,wide}={}){
+ const mx=Math.max(1,...items.map(i=>i.n));
+ const tg=key?'button':'div';
+ return items.map(i=>`<${tg} class="hb${wide?' wide':''}${cur!=null&&cur!==i.id?' out':''}" ${key?`${key}="${esc(i.id)}"`:''}${tip(i.n,i.label)}><span class="nm">${esc(i.label)}</span><span class="tr"><i style="width:${i.n/mx*100}%"></i></span><b class="num">${i.n}</b></${tg}>${i.names?`<div class="names">${esc(i.names)}</div>`:''}`).join('');
+}
+const heat=(v,mx)=>{const p=mx?v/mx:0;return {bg:v?`color-mix(in oklab,var(--h1) ${Math.round(12+p*88)}%,var(--h0))`:'var(--sf2)',hi:p>.5}};
+
+/* ---------- filter bar ---------- */
+function fbar(){
+ $('#fu').innerHTML='<span>Unit</span>'+['all',...UK].map(k=>`<button class="chip" data-fu="${k}" aria-pressed="${F.u===k&&!F.w}">${k==='all'?'All':sw(k)+esc(ushort(k))}</button>`).join('');
+ $('#fc').innerHTML='<span>Type</span>'+['all',...CK].map(k=>`<button class="chip" data-fc="${esc(k)}" aria-pressed="${F.c===k}">${k==='all'?'All':esc(k)}</button>`).join('');
+ $('#ff').innerHTML='<span>Format</span>'+[['all','All'],['inperson','In person'],['online','Online']].map(([k,l])=>`<button class="chip" data-ff="${k}" aria-pressed="${F.f===k}">${l}</button>`).join('');
+ const x=[];const r=mr();
+ if(r)x.push(`<button class="chip act" data-clr="m" aria-label="Clear month filter">${r[0]===r[1]?MONL[r[0]-1]:MON[r[0]-1]+' to '+MON[r[1]-1]} ×</button>`);
+ if(F.p)x.push(`<button class="chip act" data-clr="p" aria-label="Clear venue filter">${esc(F.p)} ×</button>`);
+ if(F.w)x.push(`<button class="chip act" data-clr="w" aria-label="Clear pair filter">${esc(ushort(F.u))} with ${esc(ushort(F.w))} ×</button>`);
+ $('#fx').innerHTML=x.join('');
+ const n=EV.filter(e=>pass(e)).length;
+ $('#cnt').textContent=active()?`Showing ${n} of ${EV.length} events`:`All ${EV.length} events`;
+ $('#reset').hidden=!active();
+}
+
+/* ---------- KPI tiles ---------- */
+function kpis(S){
+ const n=S.length,joint=S.filter(e=>e.units.length>1).length,on=S.filter(e=>e.online).length,inp=n-on;
+ const hc=S.filter(e=>e.people),ppl=hc.reduce((a,e)=>a+e.people,0);
+ const venues=new Set(S.filter(e=>!e.online&&e.loc).map(e=>e.loc.toLowerCase())).size;
+ const per=MON.map((_,i)=>S.filter(e=>e.m===i+1).length);const pk=per.indexOf(Math.max(...per));
+ const r=mr();const sx=Math.max(1,...per);
+ const top=UK.filter(k=>k!=='SB'&&k!==F.u&&k!==F.w).map(k=>({k,n:S.filter(e=>e.units.includes(k)).length})).sort((a,b)=>b.n-a.n).filter(t=>t.n)[0];
+ $('#kpis').innerHTML=`
+ <div class="card kpi hero"><span class="l">Events</span><span class="v">${n}</span><span class="s">${n===EV.length?'in the 2026 register':`of ${EV.length} in the register`}</span>
+  <span class="spark" aria-hidden="true">${per.map((v,i)=>`<i class="${!r||(i+1>=r[0]&&i+1<=r[1])?'on':''}" style="height:${v/sx*100}%"></i>`).join('')}</span></div>
+ <div class="card kpi"><span class="l">Run jointly</span><span class="v">${pct(joint,n)}%</span><span class="s">${joint} events by two or more units</span></div>
+ <div class="card kpi"><span class="l">Online</span><span class="v">${pct(on,n)}%</span>
+  <span class="seg" role="img" aria-label="${inp} in person, ${on} online">${inp?`<i style="flex:${inp};background:var(--s1)"></i>`:''}${on?`<i style="flex:${on};background:var(--s2)"></i>`:''}</span>
+  <span class="leg"><span><i class="sw" style="background:var(--s1)"></i>${inp} in person</span><span><i class="sw" style="background:var(--s2)"></i>${on} online</span></span></div>
+ <div class="card kpi"><span class="l">${F.u==='all'?'Most active chapter':'Works most with'}</span><span class="v">${top?esc(ushort(top.k)):'–'}</span><span class="s">${top?top.n+(F.u==='all'?' events':' joint events'):'No events'}</span></div>
+ <div class="card kpi"><span class="l">Venues</span><span class="v">${venues}</span><span class="s">different places, campus to schools</span></div>
+ <div class="card kpi"><span class="l">People counted</span><span class="v">${ppl.toLocaleString('en')}</span><span class="s">across the ${hc.length} events with a headcount</span></div>`;
+}
+
+/* ---------- month columns, drag to select ---------- */
+function months(){
+ const all=MON.map((_,i)=>EV.filter(e=>e.m===i+1).length);
+ const cur=MON.map((_,i)=>EV.filter(e=>e.m===i+1&&pass(e,'m')).length);
+ const top=Math.ceil(Math.max(...all)/10)*10;const r=mr();
+ const pk=cur.indexOf(Math.max(...cur));
+ $('#t-m').textContent=cur[pk]?`${MONL[pk]} was the busiest month: ${cur[pk]} events`:'No dated events match these filters';
+ if(TV.has('m')){$('#b-m').innerHTML=table(['Month','Selection','All events'],MON.map((m,i)=>[MONL[i],cur[i],all[i]]),['','r','r']);return}
+ const ticks=[0,top/4,top/2,top*3/4,top];
+ $('#b-m').innerHTML=`<div class="mplot">${ticks.map(t=>`<div class="gl" style="bottom:${t/top*100}%"><span class="num">${t}</span></div>`).join('')}
+ <div id="mcols">${MON.map((m,i)=>{const on=!r||(i+1>=r[0]&&i+1<=r[1]);return `<button class="mc${on?'':' out'}${r&&on?' sel':''}" data-mi="${i+1}"${tip(cur[i]+' events',MONL[i]+(cur[i]!==all[i]?` · ${all[i]} in total`:''))} aria-label="${MONL[i]}: ${cur[i]} events" aria-pressed="${!!(r&&on)}"><i style="height:${all[i]/top*100}%"></i><b style="height:${cur[i]/top*100}%"></b>${i===pk&&cur[i]?`<em style="bottom:calc(${cur[i]/top*100}% + 4px)">${cur[i]}</em>`:''}</button>`}).join('')}</div></div>
+ <div class="mx" aria-hidden="true">${MON.map(m=>`<span data-s="${m[0]}"><b>${m}</b></span>`).join('')}</div>
+ <p class="note">${EV.filter(e=>!e.m).length} events without a confirmed date are left out of this chart.</p>`;
+}
+/* direct manipulation: the selection follows the finger across months */
+let drag=null;
+function mAt(x){const g=$('#mcols').getBoundingClientRect();return Math.min(12,Math.max(1,Math.floor((x-g.left)/g.width*12)+1))}
+document.addEventListener('pointerdown',e=>{
+ const c=e.target.closest('#mcols');if(!c||e.button>0)return;
+ const m=mAt(e.clientX);drag={start:m,moved:false,was:mr(),x:e.clientX};
+ document.body.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(!drag.moved&&Math.abs(e.clientX-drag.x)<8)return;
+ drag.moved=true;const m=mAt(e.clientX);
+ if(F.m0!==drag.start||F.m1!==m){F.m0=drag.start;F.m1=m;render()}
+});
+function endDrag(){
+ if(!drag)return;
+ if(!drag.moved){const w=drag.was;if(w&&w[0]===drag.start&&w[1]===drag.start){F.m0=F.m1=null}else{F.m0=F.m1=drag.start}render()}
+ drag=null;
+}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+
+/* ---------- venues ---------- */
+function venues(){
+ const items=PLACES.map(p=>({id:p,label:p,n:EV.filter(e=>e.place===p&&pass(e,'p')).length})).filter(i=>i.n).sort((a,b)=>b.n-a.n);
+ $('#t-p').textContent=items.length?`${items[0].label} hosted the most: ${items[0].n} events`:'No venues match';
+ $('#b-p').innerHTML=TV.has('p')?table(['Venue','Events'],items.map(i=>[esc(i.label),i.n]),['','r']):hbars(items,{key:'data-place',cur:F.p});
+}
+
+/* ---------- unit × type heat grid ---------- */
+function unitType(){
+ const S=EV.filter(e=>pass(e,'uc'));
+ const v=UK.map(k=>CK.map(c=>S.filter(e=>e.units.includes(k)&&e.cat===c).length));
+ const mx=Math.max(...v.flat());let best=[0,0];v.forEach((r,i)=>r.forEach((x,j)=>{if(x>v[best[0]][best[1]])best=[i,j]}));
+ const bv=v[best[0]][best[1]];
+ $('#t-h').textContent=bv?`${ushort(UK[best[0]])} ran the most ${CK[best[1]].toLowerCase()} events: ${bv}`:'No events match';
+ if(TV.has('h')){$('#b-h').innerHTML=table(['Unit',...CK.map(c=>CKS[c])],UK.map((k,i)=>[uTag(k),...v[i]]),['', 'r','r','r','r','r']);return}
+ const selU=F.u!=='all'&&!F.w?F.u:null,selC=F.c!=='all'?F.c:null;
+ $('#b-h').innerHTML=`<div class="hm" style="grid-template-columns:minmax(0,6.5em) repeat(5,minmax(0,1fr))"><span></span>${CK.map(c=>`<span class="hd">${CKS[c]}</span>`).join('')}
+ ${UK.map((k,i)=>`<span class="rl">${sw(k)}${esc(ushort(k))}</span>${CK.map((c,j)=>{const h=heat(v[i][j],mx);const off=(selU&&selU!==k)||(selC&&selC!==c);return `<button class="cell num${h.hi?' hi':''}${off?' off':''}" style="background:${h.bg}" data-hu="${k}" data-hc="${esc(c)}"${tip(v[i][j]+' events',ushort(k)+' · '+c)} aria-label="${esc(ushort(k))}, ${esc(c)}: ${v[i][j]} events">${v[i][j]||''}</button>`}).join('')}`).join('')}</div>
+ <div class="scale"><span>0</span><i></i><span class="num">${mx}</span><span>· a joint event counts once for each unit</span></div>`;
+}
+
+/* ---------- collaboration matrix ---------- */
+function collab(){
+ const S=EV.filter(e=>pass(e,'u'));
+ const pair=(a,b)=>S.filter(e=>e.units.includes(a)&&e.units.includes(b)).length;
+ const P=[];UK.forEach((a,i)=>UK.forEach((b,j)=>{if(j<i)P.push({a:b,b:a,n:pair(a,b)})}));
+ const mx=Math.max(0,...P.map(p=>p.n));const top=[...P].sort((x,y)=>y.n-x.n)[0];
+ $('#t-x').textContent=top&&top.n?`${ushort(top.a)} and ${ushort(top.b)} teamed up most: ${top.n} events`:'No joint events in this selection';
+ if(TV.has('x')){$('#b-x').innerHTML=table(['Units','Joint events'],P.filter(p=>p.n).sort((x,y)=>y.n-x.n).map(p=>[uTag(p.a)+uTag(p.b),p.n]),['','r']);return}
+ const g=(a,b)=>P.find(p=>(p.a===a&&p.b===b)||(p.a===b&&p.b===a));
+ const sel=F.w?[F.u,F.w]:null;
+ $('#b-x').innerHTML=`<div class="hm" style="grid-template-columns:minmax(0,6.5em) repeat(${UK.length},minmax(0,1fr))"><span></span>${UK.map(k=>`<span class="hd">${esc(ushort(k))}</span>`).join('')}
+ ${UK.map((a,i)=>`<span class="rl">${sw(a)}${esc(ushort(a))}</span>${UK.map((b,j)=>{if(j>i)return '<span class="void"></span>';if(j===i)return `<span class="dg" aria-hidden="true">${esc(ushort(a))}</span>`;const p=g(a,b);const h=heat(p.n,mx);const off=sel&&!(sel.includes(a)&&sel.includes(b));return `<button class="cell num${h.hi?' hi':''}${off?' off':''}" style="background:${h.bg}" data-xa="${b}" data-xb="${a}"${tip(p.n+' joint events',ushort(b)+' + '+ushort(a))} aria-label="${esc(ushort(b))} with ${esc(ushort(a))}: ${p.n} events">${p.n||''}</button>`}).join('')}`).join('')}</div>
+ <div class="scale"><span>0</span><i></i><span class="num">${mx}</span><span>· SB marks branch-wide events</span></div>`;
+}
+
+/* ---------- unit scorecard (sortable) ---------- */
+let SS={k:'ev',d:-1};
+function score(){
+ const S=EV.filter(e=>pass(e,'u'));
+ const rows=UK.map(k=>{const E=S.filter(e=>e.units.includes(k));const ev=E.length;
+  const per=MON.map((_,i)=>E.filter(e=>e.m===i+1).length);const pk=per.indexOf(Math.max(...per));
+  return {k,mem:memN(U[k].members),memL:U[k].members,ev,jt:pct(E.filter(e=>e.units.length>1).length,ev),on:pct(E.filter(e=>e.online).length,ev),pk:ev?MON[pk]:'–',pkI:ev?pk:-1,
+   pj:D.projects.filter(p=>p.unit.includes(k)).length,aw:D.awards.filter(a=>a[1]===k).length,pa:D.partners.filter(p=>p[3]===k).length}});
+ const sk=SS.k==='pk'?'pkI':SS.k;rows.sort((a,b)=>SS.k==='k'?SS.d*a.k.localeCompare(b.k):SS.d*((a[sk]>b[sk])-(a[sk]<b[sk])));
+ const mx=Math.max(1,...rows.map(r=>r.ev));
+ const H=[['k','Unit',''],['mem','Members','r'],['ev','Events',''],['jt','Joint','r'],['on','Online','r'],['pk','Peak','r hideS'],['pj','Projects','r hideS'],['aw','Awards','r'],['pa','Partners','r hideS']];
+ $('#b-s').innerHTML=`<table><thead><tr>${H.map(([k,l,c])=>`<th class="${c}"><button data-sort="${k}"${SS.k===k?` aria-sort="${SS.d>0?'ascending':'descending'}"`:''}>${l}</button></th>`).join('')}</tr></thead><tbody>
+ ${rows.map(r=>`<tr class="go${F.u===r.k?' cur':''}" data-unit="${U[r.k].id}" tabindex="0" role="button" aria-label="Open ${esc(U[r.k].name)}"><td>${uTag(r.k)}<span class="mute hideS" style="font-size:13px">${esc(U[r.k].name.replace(/^IEEE /,'').replace(/ ENET'Com.*$/,''))}</span></td><td class="r num">${esc(r.memL)}</td><td class="num" style="min-width:140px"><i class="mini" style="width:${r.ev/mx*90}px"></i>${r.ev}</td><td class="r num">${r.jt}%</td><td class="r num">${r.on}%</td><td class="r hideS">${r.pk}</td><td class="r num hideS">${r.pj}</td><td class="r num">${r.aw}</td><td class="r num hideS">${r.pa}</td></tr>`).join('')}</tbody></table>
+ <p class="note">Joint and Online are shares of each unit's events. Members are society memberships, so one student can count in several units.</p>`;
+}
+
+/* ---------- audiences ---------- */
+function audiences(){
+ const S=EV.filter(e=>pass(e)&&e.people).sort((a,b)=>b.people-a.people);
+ const items=S.slice(0,8).map(e=>({id:e.id,label:e.name,n:e.people}));
+ $('#t-a').textContent=items.length?`${items[0].label} drew the biggest crowd: ${items[0].n}`:'No headcounts in this selection';
+ $('#b-a').innerHTML=(TV.has('a')?table(['Event','People'],S.map(e=>[esc(e.name),e.people]),['','r']):hbars(items,{key:'data-ev',wide:1}))+`<p class="note">${S.length} of the ${EV.filter(e=>pass(e)).length} events in this selection have a headcount.</p>`;
+}
+
+/* ---------- partners, awards, projects: follow the unit filter ---------- */
+const unitOK=k=>F.u==='all'||k===F.u||(F.w&&k===F.w);
+function partners(){
+ const G=[['IEEE','IEEE units'],['NGO','NGOs and community'],['Industry','Industry'],['Academic','Schools and universities']];
+ const L=D.partners.filter(p=>unitOK(p[3]));
+ const items=G.map(([g,l])=>{const m=L.filter(p=>(p[1]==='Community'?'NGO':p[1])===g);return {id:g,label:l,n:m.length,names:m.map(p=>p[0]).join(', ')}}).filter(i=>i.n).sort((a,b)=>b.n-a.n);
+ $('#t-r').textContent=L.length?`${L.length} partner organisations`:'No partners recorded for this unit';
+ $('#b-r').innerHTML=TV.has('r')?table(['Partner','Type','Worked on','Unit'],L.map(p=>[esc(p[0]),esc(p[1]),esc(p[2]),uTag(p[3])])):hbars(items,{});
+}
+function awards(){
+ const lvl=a=>/Tunisia/.test(a[2])?'IEEE Tunisia Section':(a[2]==='IEEE'||/Region/.test(a[2]))?'IEEE and Region 8':'IEEE societies';
+ const L=D.awards.filter(a=>unitOK(a[1]));
+ const items=['IEEE and Region 8','IEEE societies','IEEE Tunisia Section'].map(g=>{const m=L.filter(a=>lvl(a)===g);return {id:g,label:g,n:m.length,names:m.map(a=>a[0]).join(' · ')}}).filter(i=>i.n);
+ const soc=L.filter(a=>lvl(a)==='IEEE societies').length;
+ $('#t-w').textContent=L.length?`${L.length} award${L.length>1?'s':''}${soc?`, ${soc} from IEEE societies`:''}`:'No awards recorded for this unit';
+ $('#b-w').innerHTML=TV.has('w')?table(['Award','Unit','From'],L.map(a=>[esc(a[0]),uTag(a[1]),esc(a[2])])):hbars(items,{});
+}
+function projects(){
+ const L=D.projects.map((p,i)=>[p,i]).filter(([p])=>p.unit.some(unitOK));
+ $('#t-j').textContent=L.length?`${L.length} project${L.length>1?'s':''}, ${L.filter(([p])=>p.status==='Completed').length} completed`:'No projects recorded for this unit';
+ $('#b-j').innerHTML=L.length?`<table><thead><tr><th>Project</th><th>Units</th><th class="hideS">Status</th></tr></thead><tbody>${L.map(([p,i])=>`<tr class="go" data-proj="${i}" tabindex="0" role="button"><td><b>${esc(p.name)}</b><div class="mute" style="font-size:13px">${esc(p.tag)}</div></td><td>${p.unit.map(uTag).join('')}</td><td class="hideS"><span class="pill">${esc(p.status)}</span></td></tr>`).join('')}</tbody></table>`:'';
+}
+
+/* ---------- event table ---------- */
+let ES={k:'date',d:1},ALL=false;
+function events(){
+ const q=Q.trim().toLowerCase();
+ const S=EV.filter(e=>pass(e)&&(!q||(e.name+' '+e.desc+' '+e.loc).toLowerCase().includes(q)));
+ const key={date:e=>e.date||'9',name:e=>e.name.toLowerCase(),cat:e=>e.cat,place:e=>e.place,people:e=>e.people||0}[ES.k];
+ S.sort((a,b)=>ES.d*((key(a)>key(b))-(key(a)<key(b))));
+ $('#t-e').textContent=`${S.length} event${S.length===1?'':'s'}`+(q?` matching “${Q.trim()}”`:'');
+ const H=[['date','Date',''],['name','Event',''],['units','Units','hideS'],['cat','Type','hideS'],['place','Venue','hideS'],['people','People','r']];
+ const V=ALL?S:S.slice(0,15);
+ $('#b-e').innerHTML=S.length?`<table><thead><tr>${H.map(([k,l,c])=>`<th class="${c}">${k==='units'?l:`<button data-esort="${k}"${ES.k===k?` aria-sort="${ES.d>0?'ascending':'descending'}"`:''}>${l}</button>`}</th>`).join('')}</tr></thead><tbody>
+ ${V.map(e=>`<tr class="go" data-ev="${esc(e.id)}" tabindex="0" role="button"><td class="num" style="white-space:nowrap">${fdate(e.date)}</td><td><b style="font-weight:600">${esc(e.name)}</b><span class="showS">${e.online?'Online':esc(e.loc||'Venue not recorded')} · ${e.units.map(ushort).map(esc).join(', ')}</span></td><td class="hideS">${e.units.map(uTag).join('')}</td><td class="hideS">${esc(e.cat)}</td><td class="hideS">${e.online?'<span class="u"><i class="sw" style="background:var(--s2)"></i>Online</span>':esc(e.loc||'Not recorded')}</td><td class="r num">${e.people||''}</td></tr>`).join('')}</tbody></table>${S.length>15?`<button id="more" data-more="1">${ALL?'Show the first 15':`Show all ${S.length} events`}</button>`:''}`:'<p class="mute">No events match. Clear a filter to see more.</p>';
+}
+
+function render(){
+ const S=EV.filter(e=>pass(e));
+ fbar();kpis(S);months();venues();unitType();collab();score();audiences();partners();awards();projects();events();
+}
+
+/* ---------- tooltip: shows on hover, focus and press ---------- */
+const TIP=$('#tip');let tipT;
+function showTip(el,x,y){
+ const s=document.createElement('strong');s.textContent=el.dataset.tv;const l=document.createElement('span');l.textContent=el.dataset.tl;
+ TIP.replaceChildren(s,l);TIP.classList.add('on');
+ const w=TIP.offsetWidth,h=TIP.offsetHeight;
+ TIP.style.left=Math.min(innerWidth-w-8,Math.max(8,x-w/2))+'px';TIP.style.top=Math.max(8,y-h-14)+'px';
+}
+const hideTip=()=>TIP.classList.remove('on');
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||drag)return;const t=e.target.closest('[data-tv]');if(t)showTip(t,e.clientX,e.clientY);else hideTip()});
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-tv]');if(t){showTip(t,e.clientX,e.clientY);clearTimeout(tipT);if(e.pointerType!=='mouse')tipT=setTimeout(hideTip,1600)}else hideTip()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tv]');if(t){const r=t.getBoundingClientRect();showTip(t,r.left+r.width/2,r.top)}else hideTip()});
+addEventListener('scroll',hideTip,{passive:true});
+
+/* ---------- side sheet ---------- */
+const SH=$('#sheet'),SC=$('#sc');const BG=['#top','#fbar','main','footer'];let lastFocus=null;
+const sheetOn=()=>SH.classList.contains('on');
+function openSheet(html,from){
+ SC.innerHTML=html;SH.scrollTop=0;
+ if(!sheetOn())lastFocus=from||document.activeElement;
+ SH.classList.remove('drag');SH.style.transform='';
+ SH.classList.add('on');$('#scrim').classList.add('on');BG.forEach(s=>$(s).inert=true);$('#sclose').focus();
+}
+function closeSheet(){
+ if(!sheetOn())return;
+ SH.classList.remove('on','drag');SH.style.transform='';$('#scrim').classList.remove('on');BG.forEach(s=>$(s).inert=false);
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+ lastFocus&&lastFocus.focus({preventScroll:true});
+}
+$('#sclose').addEventListener('click',closeSheet);$('#scrim').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+/* swipe right to dismiss: 1:1 tracking, rubber band to the left, momentum decides */
+let sw0=null;
+const rubber=(o,d)=>(o*d*.55)/(d+.55*Math.abs(o));
+SH.addEventListener('pointerdown',e=>{if(e.button>0)return;sw0={x:e.clientX,y:e.clientY,id:e.pointerId,on:false,h:[{x:e.clientX,t:e.timeStamp}]}});
+SH.addEventListener('pointermove',e=>{
+ if(!sw0||e.pointerId!==sw0.id)return;
+ const dx=e.clientX-sw0.x,dy=e.clientY-sw0.y;
+ if(!sw0.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw0=null;return}if(Math.abs(dx)<10)return;sw0.on=true;SH.setPointerCapture(e.pointerId);SH.classList.add('drag')}
+ sw0.h.push({x:e.clientX,t:e.timeStamp});if(sw0.h.length>5)sw0.h.shift();
+ SH.style.transform=`translateX(${dx>=0?dx:rubber(dx,SH.offsetWidth)}px)`;
+});
+function swEnd(e){
+ if(!sw0)return;const s=sw0;sw0=null;if(!s.on)return;
+ const a=s.h[0],b=s.h[s.h.length-1];const v=(b.x-a.x)/Math.max(1,b.t-a.t)*1000;
+ const dx=e.clientX-s.x;const proj=dx+(v/1000)*.998/(1-.998);
+ const w=SH.offsetWidth;SH.classList.remove('drag');
+ if(proj>w*.5){const rest=Math.max(0,w-dx);closeSheet();SH.style.transitionDuration=Math.min(.45,Math.max(.18,v>0?rest/v:.45))+'s';setTimeout(()=>{SH.style.transitionDuration=''},460)}
+ else SH.style.transform='';
+ /* a swipe is not a tap */
+ const kill=ev=>{ev.stopPropagation();ev.preventDefault()};SH.addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>SH.removeEventListener('click',kill,{capture:true}),50);
+}
+SH.addEventListener('pointerup',swEnd);SH.addEventListener('pointercancel',e=>{if(sw0&&sw0.on)swEnd(e);sw0=null});
+
+function evSheet(id,from){
+ const e=EV.find(x=>x.id===id);if(!e)return;
+ openSheet(`${e.img?`<div class="hero"><img src="${A[e.img]}" alt=""></div>`:''}<div class="in">
+ <div class="meta"><span class="pill">${esc(e.cat)}</span>${e.units.map(k=>`<span class="pill">${uTag(k)}</span>`).join('')}</div>
+ <h2 id="st">${esc(e.name)}</h2>
+ <p class="mute">${fdate(e.date)} 2026 · ${e.online?'Online':esc(e.loc||'Venue not recorded')}${e.people?` · <b>${e.people}</b> people`:''}</p>
+ <p>${esc(e.desc)}</p>
+ ${e.link?`<a class="btn" href="${esc(e.link)}" target="_blank" rel="noopener">Event page on IEEE vTools</a>`:''}</div>`,from);
+}
+function projSheet(i,from){
+ const p=D.projects[i];if(!p)return;
+ openSheet(`${p.img?`<div class="hero contain"><img src="${A[p.img]}" alt=""></div>`:''}<div class="in">
+ <div class="meta">${p.unit.map(k=>`<span class="pill">${uTag(k)}</span>`).join('')}<span class="pill">${esc(p.status)}</span></div>
+ <h2 id="st">${esc(p.name)}</h2><p style="font-weight:700;color:var(--s2)">${esc(p.tag)}</p>
+ <p>${esc(p.desc)}</p><p><b>Team:</b> ${esc(p.team)}</p>
+ <div class="meta">${p.tech.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div>
+ ${p.link?`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">${p.link.includes('github')?'Code on GitHub':'Try it live'}</a>`:''}</div>`,from);
+}
+function unitSheet(id,from){
+ const u=D.units.find(x=>x.id===id);if(!u)return;
+ const E=EV.filter(e=>e.units.includes(u.k));
+ const pr=D.projects.map((p,i)=>[p,i]).filter(([p])=>p.unit.includes(u.k));
+ const aw=D.awards.filter(a=>a[1]===u.k),pa=D.partners.filter(p=>p[3]===u.k);
+ openSheet(`<div class="logo"><img src="${A[u.logo]}" alt="${esc(u.name)} logo"></div><div class="in">
+ <h2 id="st">${esc(u.name)}</h2><p class="mute">${esc(u.focus)}</p>
+ <div class="uk"><div><b class="num">${esc(u.members)}</b>${esc(u.mlab||'members')}</div><div><b class="num">${E.length}</b>events</div><div><b class="num">${pct(E.filter(e=>e.units.length>1).length,E.length)}%</b>joint</div><div><b class="num">${pct(E.filter(e=>e.online).length,E.length)}%</b>online</div></div>
+ <button class="btn" data-fu="${u.k}" data-close="1">Filter the dashboard to ${esc(u.short)}</button>
+ <h3>Flagship work</h3><ul>${u.flag.map(f=>`<li><b>${esc(f[0])}</b>${esc(f[1])}</li>`).join('')}</ul>
+ <h3>Team 2026</h3><dl>${u.lead.map(l=>`<dt>${esc(l[0])}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl>${u.since?`<p class="mute">Founded ${esc(u.since)}</p>`:''}
+ ${pr.length?`<h3>Projects</h3><div style="display:grid;gap:8px">${pr.map(([p,i])=>`<button class="kbtn" data-proj="${i}"><b>${esc(p.name)}</b><br><span class="mute">${esc(p.tag)}</span></button>`).join('')}</div>`:''}
+ ${aw.length?`<h3>Awards</h3><ul>${aw.map(a=>`<li><b>${esc(a[0])}</b><span class="mute">${esc(a[2])}</span></li>`).join('')}</ul>`:''}
+ ${pa.length?`<h3>Partners</h3><ul>${pa.map(p=>`<li><b>${esc(p[0])}</b><span class="mute">${esc(p[2])}</span></li>`).join('')}</ul>`:''}</div>`,from);
+}
+
+/* ---------- one click handler for every control ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-fu],[data-fc],[data-ff],[data-clr],[data-place],[data-hu],[data-xa],[data-sort],[data-esort],[data-unit],[data-ev],[data-proj],[data-tbl],[data-mi],[data-more]');if(!t)return;
+ const d=t.dataset;
+ if(d.more){ALL=!ALL;events();return}
+ if(d.tbl){TV.has(d.tbl)?TV.delete(d.tbl):TV.add(d.tbl);t.setAttribute('aria-pressed',TV.has(d.tbl));render();return}
+ if(d.mi){if(e.detail===0){const m=+d.mi;const r=mr();if(r&&r[0]===m&&r[1]===m)F.m0=F.m1=null;else F.m0=F.m1=m;render()}return}
+ if(d.fu){F.u=(F.u===d.fu&&!F.w&&d.fu!=='all'&&!d.close)?'all':d.fu;F.w=null;if(d.close)closeSheet();render()}
+ else if(d.fc){F.c=F.c===d.fc&&d.fc!=='all'?'all':d.fc;render()}
+ else if(d.ff){F.f=d.ff;render()}
+ else if(d.clr){if(d.clr==='m')F.m0=F.m1=null;if(d.clr==='p')F.p=null;if(d.clr==='w'){F.w=null}render()}
+ else if(d.place){F.p=F.p===d.place?null:d.place;render()}
+ else if(d.hu){const same=F.u===d.hu&&F.c===d.hc&&!F.w;F.u=same?'all':d.hu;F.c=same?'all':d.hc;F.w=null;render()}
+ else if(d.xa){const same=F.u===d.xa&&F.w===d.xb;F.u=same?'all':d.xa;F.w=same?null:d.xb;render()}
+ else if(d.sort){SS=SS.k===d.sort?{k:d.sort,d:-SS.d}:{k:d.sort,d:d.sort==='k'?1:-1};score()}
+ else if(d.esort){ES=ES.k===d.esort?{k:d.esort,d:-ES.d}:{k:d.esort,d:d.esort==='people'?-1:1};events()}
+ else if(d.unit)unitSheet(d.unit,t);
+ else if(d.ev)evSheet(d.ev,t);
+ else if(d.proj)projSheet(+d.proj,t);
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr.go')){e.preventDefault();e.target.click()}});
+$('#reset').addEventListener('click',()=>{F={...F0};render()});
+$('#q').addEventListener('input',e=>{Q=e.target.value;events()});
+document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
+
+/* deep link to a unit, e.g. #unit-cas */
+function fromHash(){const h=location.hash.slice(1);if(h.startsWith('unit-'))unitSheet(h.slice(5))}
+addEventListener('hashchange',fromHash);
+
+/* ---------- idle slideshow: facts from the register, not the poster ---------- */
+const oct=EV.filter(e=>e.m===10).length;
+const big=[...EV].filter(e=>e.people).sort((a,b)=>b.people-a.people)[0];
+const S=[['hero',String(EV.length),'events in the 2026 activity register'],
+ ['p_ieeeday',String(oct),'events in October alone, the busiest month'],
+ ['ph_aiboot',pct(EV.filter(e=>e.units.length>1).length,EV.length)+'%','of events run by two or more units together'],
+ ['ph_whatsnext',String(EV.filter(e=>e.online).length),'events held online, so anyone could join'],
+ ['p_cstam',String(big.people),'people at '+big.name+', the biggest crowd of the year'],
+ ['ph_t4h',String(new Set(EV.filter(e=>!e.online&&e.loc).map(e=>e.loc.toLowerCase())).size),'different venues, from campus to primary schools'],
+ ['ph_feee',String(D.partners.length),'partner organisations named in the register']];
+let idleT,slideT,swapT,si=0,cur=0;
+const IM=[...document.querySelectorAll('#idle .idimg')];
+const idleOn=()=>$('#idle').classList.contains('on');
+function slide(first){
+ const s=S[si++%S.length],nx=IM[cur^1],tx=$('#idle .txt');nx.src=A[s[0]];
+ const show=()=>{nx.classList.add('on');IM[cur].classList.remove('on');cur^=1;$('#idn').textContent=s[1];$('#idt').textContent=s[2];tx.classList.remove('out')};
+ if(first){show();return}
+ tx.classList.add('out');
+ (nx.decode?nx.decode():Promise.resolve()).catch(()=>{}).then(()=>{swapT=setTimeout(show,300)});
+}
+function startIdle(){closeSheet();hideTip();$('#idle').classList.add('on');slide(true);slideT=setInterval(slide,7000)}
+function arm(){clearTimeout(idleT);idleT=setTimeout(startIdle,90000)}
+function stopIdle(){
+ if(!idleOn())return;
+ $('#idle').classList.remove('on');clearInterval(slideT);clearTimeout(swapT);
+ F={...F0};Q='';ALL=false;$('#q').value='';TV.clear();document.querySelectorAll('.tv').forEach(b=>b.setAttribute('aria-pressed','false'));
+ render();scrollTo(0,0);arm();
+}
+['pointerdown','keydown','wheel'].forEach(ev=>document.addEventListener(ev,()=>{if(!idleOn())arm()},{passive:true}));
+$('#idle').addEventListener('click',stopIdle);
+document.addEventListener('keydown',()=>{if(idleOn())stopIdle()});
+document.addEventListener('wheel',()=>{if(idleOn())stopIdle()},{passive:true});
+
+$('#sblogo').src=A.l_sb;
+render();fromHash();arm();
+}
+</script>
+</body>
+</html>

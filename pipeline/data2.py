@@ -1,0 +1,96 @@
+import json
+ev=json.load(open('ev_clean.json'))
+photo={'572225':'ph_cstam','597777':'ph_t4h','589949':'ph_iasday','582998':'ph_aiboot','584413':'p_opening','593796':'p_xtreme'}
+extra={'572225':"More than 500 participants over two days at Mehari Hotel, Hammamet: Expo, Nano-Mentoring (18 mentors, 72 mentees), CS Arena, workshops, round tables, the CSTAM Book and pitching. Five companies set industry challenges and offered internships to the winners.",
+'593796':"IEEE's international 24-hour programming competition. The Branch mobilized 223 participants in 88 teams.",
+'597777':"Engineering meets healthcare: AI, IoT, cybersecurity and emerging medical technologies. Three online pre-sessions, then a hackathon day with 100 attendees and 4 winning teams.",
+'563997':"A 24-hour event on Agentic AI and intelligent automation with IEEE YP Tunisia, IEEE CS Tunisia, iTech University, Orange Digital Center, The Bridge, Centre de Recherche de Sfax and TEO Chess Club.",
+'584413':"Under the motto \"New Year, New Spirit\", the Branch and all its units opened the academic year at the Youth Center of Sakiet Ezzit: unit presentations, a booth tour, a Bingo challenge, games and music. 67 new members joined that day."}
+for e in ev:
+    if e['id'] in photo: e['img']=photo[e['id']]
+    if e['id'] in extra: e['desc']=extra[e['id']]
+units=[
+ dict(id='sb',k='SB',short='SB',name="IEEE ENET'Com Student Branch",color='#12307a',logo='l_sb',members='399',since='13 Nov 2013',
+  lead=[['Chair','Ayoub Kallel'],['Vice-chairs','Fatma Baccouche, Ayoub Fourati'],['Secretary','Mariam Ayadi'],['Treasurer','Mohamed Ayadi'],['Counselor','Hassene Mnif']],
+  focus="The Branch that brings the seven units together: community, orientation, outreach and flagship events.",
+  flag=[['EduVision.tn (IEEE Education Week)','11 activities with all 7 units, more than 200 primary pupils reached'],['FEEE 11.0','Student-industry forum with ENET\'Com: 214 participants, 9 companies'],['Summer Camp 1.0','50 future officers, 2 days in Bekalta'],['Opening Ceremony','121 attendees, 67 new members']]),
+ dict(id='cs',k='CS',short='CS',name="IEEE Computer Society ENET'Com SBC",color='#e07b00',logo='l_cs',members='283',
+  lead=[['Chair','Mejdi Chennoufi'],['Vice chair','Emna Feki'],['Advisor','Mohamed Neji']],
+  focus="Software, AI and competitive programming, home of CSTAM 3.0 and CS SYP HIZE.",
+  flag=[['CSTAM 3.0','581 participants, Hammamet, 14–15 Nov'],['CS SYP HIZE','196 participants, 24 hours on Agentic AI'],['IEEEXtreme 20.0','223 participants in 88 teams']]),
+ dict(id='wie',k='WIE',short='WIE',name="IEEE Women in Engineering ENET'Com SAG",color='#8a2d8f',logo='l_wie',members='385',
+  lead=[['Chair','Rahma Brahim'],['Vice chair','Arwa Chalweh'],['Advisor','Sonia Ben Hassen']],
+  focus="Women in engineering, school outreach through the STAR program, and skills bootcamps.",
+  flag=[['WIEspire','5 online sessions, panel with 35 participants'],['Web Development Bootcamp','4 sessions ending in a competition']]),
+ dict(id='cas',k='CAS',short='CAS',name="IEEE Circuits and Systems ENET'Com SBC",color='#2f8f3e',logo='l_cas',members='347',
+  lead=[['Chair','Soulaiman Baklouti'],['Vice chair','Yassmine Mhiri'],['Advisor','Hassene Mnif']],
+  focus="Circuits, embedded systems and robotics, often hand in hand with RAS.",
+  flag=[['Robotics Bootcamp','4 sessions, about 40 per session, line-following robot competition'],['NEXUS','2 online sessions and an in-person day with 91 participants'],['Region 8 Chapter of the Year','2026 IEEE CAS regional award']]),
+ dict(id='embs',k='EMBS',short='EMBS',name="IEEE Engineering in Medicine and Biology ENET'Com SBC",color='#5b3fc4',logo='l_embs',members='226',
+  lead=[['Chair','Firas Rebai'],['Vice chair','Dalel Lajmi'],['Advisor','Mohamed Neji']],
+  focus="Technology for health: AI in medicine, health hackathons and awareness campaigns.",
+  flag=[['Tech4Health 2.0','100 attendees, 4 winning hackathon teams'],['AI Bootcamp','3 sessions and a competition with CS'],['EMBS Talk webinar','38 participants with Dr. Philip Hempel']]),
+ dict(id='ias',k='IAS',short='IAS',name="IEEE Industry Applications ENET'Com SBC",color='#0a8a84',logo='l_ias',members='174',
+  lead=[['Chair','Youssef Keskes'],['Vice chair','Imen Affes'],['Advisor','Mohamed Neji']],
+  focus="Industry, sustainability and applied engineering. Africa winners with Solarize.",
+  flag=[['Solarize','1st place, IEEE IAS IPCSD Africa 2026'],['GreenX','54 participants on sustainable industry'],['Data Science Bootcamp','3 sessions, up to 51 participants']]),
+ dict(id='iespes',k='IES-PES',short='IES·PES',name="IEEE IES PES ENET'Com Student Branch Joint Chapter",color='#1667b8',logo='l_iespes',members='19 IES · 36 PES',
+  lead=[['Chair','Mohamed Ghazi Dabbech'],['Vice chair','Malek Drira'],['Advisor','Maher Kharrat']],
+  focus="Power, energy and industrial electronics. Industrial visits and award-winning projects.",
+  flag=[['Aero-Sanitize AI','3rd place, IES Hubs & Nodes Africa'],['IES Day 2026','6 activities incl. a visit to SIAF'],['PES Day','School visit, celebration and webinar']]),
+ dict(id='ras',k='RAS',short='RAS',name="IEEE Robotics and Automation ENET'Com SBC",color='#b3123f',logo='l_ras',members='30',
+  lead=[['Chair','Louay Mestiri'],['Vice chair','Mariem Bouajila'],['Advisor','Yasmine Sellami']],
+  focus="Robots built and raced: ENET'ROBOTS, Hard Rand and the BESBES classroom robot.",
+  flag=[['Hard Rand','42 participants, mystery-box hardware prototyping'],['RAS Day 2026','35 members, 2-day summit at Yolo Park'],['ENET\'ROBOTS','All-terrain fleet in competition']]),
+]
+projects=[
+ dict(name='Solarize',unit=['IAS'],img='j_solarize',tag='1st place, IEEE IAS IPCSD Africa 2026',
+  desc="A solar-powered maize dryer that cuts post-harvest losses, off-grid, day and night. Solar thermal energy, PCM heat storage and photovoltaic power; an ESP32 controls ventilation from temperature and humidity, monitored remotely with Firebase and Flutter. Presented at the IEEE PES/IAS PowerAfrica Conference in Nairobi.",
+  team='Youssef Keskes, Imen Affes, Hana Chelly, Khawla Trabelsi, Mohamed Abdelfattah',tech=['ESP32','PCM storage','Photovoltaics','Firebase','Flutter'],status='Completed'),
+ dict(name='Aero-Sanitize AI',unit=['IES-PES'],img='j_aero',tag='3rd place, IEEE IES Hubs & Nodes Africa',
+  desc="Low-cost UV-C disinfection for small and rural clinics. Three independent safety sensors (24 GHz radar, 8×8 thermal camera, door contacts) keep the lamp off unless the room is empty and cut it in under a second. A TinyML model sets the cycle length. About $47.20 of hardware per room, fully offline.",
+  team='Mohamed Idriss Mokdadi, Rahma Rekik, Malek Drira, Mohamed Ghazi Dabbech, Eya Elleuch',tech=['ESP32-S3','Doppler radar','Thermal camera','Edge Impulse TinyML'],status='Prototype'),
+ dict(name="ENET'Commence",unit=['CS','SB'],img='j_enetc',tag='130 attendees at its STEPS 3.0 launch',
+  desc="A guided way into ENET'Com for future students: a tour of the school, its labs and four engineering programs, an adaptive quiz that suggests the right program and explains why, and an AI assistant that answers from the school's own content.",
+  team='Mejdi Chennoufi',tech=['RAG assistant','Adaptive quiz','Web app'],status='Completed',link='https://enet-commence.vercel.app/'),
+ dict(name='BESBES',unit=['CS','RAS'],img='j_besbes',tag='1st place, IEEE Education Week Technical Challenge',
+  desc="A classroom robot companion that chats with children in Tunisian Arabic and calls each child by name. It runs the teacher's lesson, adapts to each pupil and gives teachers a live picture of the class. Also Best Poster × Project at ICRA Satellite School 2026.",
+  team='Mejdi Chennoufi, Louay Mestiri, Asma Abidi, Ghassen Saidi',tech=['Raspberry Pi','Whisper STT','Llama 4 via Groq','React','3D-printed chassis'],status='Completed',link='https://github.com/MejdiDevs/Besbess_ICRA_Project'),
+ dict(name='CS Arena',unit=['CS'],img='',tag='120+ competitors live at CSTAM 3.0',
+  desc="The live competition platform of CSTAM 3.0: 36 challenges over three rounds across six domains (quizzes, code, Linux, cloud). Every team gets its own Linux machine, answers are graded live through engines such as DOMjudge, and everything feeds one real-time leaderboard.",
+  team='Mejdi Chennoufi',tech=['DOMjudge','Linux sandboxes','Live leaderboard'],status='Completed'),
+ dict(name='PassBridge',unit=['CS'],img='',tag='600+ users at CSTAM 3.0',
+  desc="The phone companion for CSTAM 3.0 that replaced paper badges and signature sheets. Attendees scan their badge QR to get a digital passport, the live programme, the expo hall and the ranking; visiting booths and meeting people earns stamps and CS Coins.",
+  team='Mejdi Chennoufi',tech=['Mobile web app','QR check-in','Gamification'],status='Completed'),
+ dict(name='Smart Lightsaber',unit=['WIE'],img='',tag='IEEE WIE STAR Program 2026',
+  desc="An educational toy for children: move a sensor-equipped device and a virtual lightsaber on screen copies the gesture in real time, a playful way to discover embedded systems, computer vision and AI.",
+  team='Rahma Brahim, Mohamed Yosri Achour, Sana Bougheriw',tech=['Embedded sensors','Computer vision','AI'],status='Completed'),
+]
+awards=[
+ ['2026 IEEE Regional Exemplary Student Branch Award','SB','IEEE Region 8'],
+ ['Darrel Chong Student Activity Award, Gold, for TSYP 12','SB','IEEE'],
+ ['IEEE Day 2026 Outstanding Contribution Recognition','SB','IEEE Tunisia Section'],
+ ['Education Week Empowering Minds 2.0: Creative SB Winner','SB','IEEE Tunisia Section TAC'],
+ ['Education Week Technical Challenge, 1st place (BESBES)','SB','IEEE Tunisia Section'],
+ ['2026 CAS Regional Student Branch Chapter of the Year, Region 8','CAS','IEEE CAS'],
+ ['Global Africa Membership Drive Award','CS','IEEE Computer Society'],
+ ['IAS-IPCSD Student Chapter Design Competition, 1st place (Solarize)','IAS','IEEE IAS'],
+ ['PES High Performing Student Branch Chapter 2025','IES-PES','IEEE PES'],
+ ['Hubs & Nodes local winners, 3rd in Africa (Aero-Sanitize AI)','IES-PES','IEEE IES'],
+ ['Best Video Award for 2025 IES Day events','IES-PES','IEEE IES'],
+ ['Best Media Event Award','IES-PES','IEEE IES'],
+ ['RAS Day Award 2026','RAS','IEEE RAS'],
+]
+partners=[
+ ['ENET\'Com','Academic','EduVision.tn, FEEE 11.0','SB'],['Regional Commission for Education, Sfax 2','NGO','TechTrek 2.0','SB'],['JCI Sakiet Eddaier','NGO','TechTrek 2.0','SB'],
+ ['JCI Diwan','NGO','Ciné Ramadhan','SB'],['JCI Gremda','NGO','Ciné Ramadhan','SB'],['Tunisian Scouts, Chihia Group','NGO','Summer Camp 1.0, IEEE Day','SB'],
+ ['Tarkiz Project Incubator','NGO','IEEE Day 2026','SB'],['IEEE SpaX','IEEE','Summer Camp 1.0','SB'],['IEEE ESPRIT SB','IEEE',"What's Next",'SB'],
+ ['Orange Digital Center','Industry','CS SYP HIZE','CS'],['Centre de Recherche de Sfax','Industry','CS SYP HIZE','CS'],['iTech University','Academic','CS SYP HIZE','CS'],
+ ['The Bridge','Academic','CS SYP HIZE','CS'],['TEO Chess Club','Community','CS SYP HIZE','CS'],['IEEE Young Professionals Tunisia','IEEE','CS SYP HIZE, CSTAM 3.0','CS'],
+ ['IEEE Computer Society Tunisia','IEEE','CS SYP HIZE, CSTAM 3.0','CS'],['IEEE CS ESPRIT SBC','IEEE','Bit2Bit','CS'],['IEEE CS ISIMM SBC','IEEE','Bit2Bit','CS'],
+ ['IEEE CS ESSTHS SBC','IEEE','Ramadhan sessions','CS'],['sineetudes','Industry','GreenX','IAS'],['SIAF','Industry','IES Day industrial visit','IES-PES'],
+ ['IEEE PES ENIG SBC','IEEE','Leadership talk with a Region 4 member','IES-PES'],['mc_gamenight_prod','Community','Tech4Health 2.0','EMBS'],
+]
+feee=['KPIT','SOFRECOM','Orange','Yuma','Cognira','ACTIA','CRNS','Climate-Innov Digital','Iway']
+json.dump(dict(events=ev,units=units,projects=projects,awards=awards,partners=partners,feee=feee),open('data.json','w'),ensure_ascii=False)
+print(len(ev),len(units),len(projects),len(awards),len(partners))

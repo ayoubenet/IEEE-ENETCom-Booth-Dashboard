@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IEEE ENET'Com SB 2026</title>
+<meta name="claude:search" content="An interactive booth dashboard for the IEEE ENET'Com Student Branch and its seven units. Visitors tap poster-style tiles to open unit pages, a filterable timeline of 2026 events, student projects, awards and partners. Blue gradient, white rounded cards and big numbers, with an idle slideshow for kiosk use. Also a student organization showcase or annual report microsite.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dfeafc,#08163a);--bg2:light-dark(#3a78e6,#0f2a6b);--card:light-dark(#ffffff,#132a5e);--glass:light-dark(rgba(255,255,255,.78),rgba(19,42,94,.8));--ink:light-dark(#0e2156,#eef3ff);--mute:light-dark(#4d5f8f,#a9b8dc);--navy:#12307a;--blue:#2563eb;--orange:#f26b1d;--line:light-dark(#d5e0f5,#24407e);--r:22px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
+body{margin:0;background:linear-gradient(180deg,var(--bg2) 0,var(--bg) 520px,var(--bg) 100%);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.big{font-family:Unbounded,Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.4vw,40px)}h3{font-size:18px;line-height:1.2}
+/* Unbounded is wide: tighten tracking as size grows */
+h1,h2{letter-spacing:-.02em}h3{letter-spacing:-.01em}.big{letter-spacing:-.03em}
+.ucard b,.hcard b,.fmt b,.ustats b,.ring b,.urow .st b,.bar b{letter-spacing:-.02em}
+p{margin:0}a{color:inherit}img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:0 10px 30px -18px rgba(14,33,86,.45)}
+.mute{color:var(--mute)}
+/* Touch feedback: react on press, lift on hover only where real hover exists */
+:is(.tile,.ucard,.hcard,.pcard,.urow,.ev,.kp button,.bar,.chip,.back,.btn,.link,#nav a,.months button,#mclose){transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .15s ease}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+:is(.tile,.ucard,.hcard,.pcard,.urow):hover{transform:translateY(-3px)}
+.ev:hover{transform:translateY(-2px)}
+}
+@media (prefers-reduced-motion:no-preference){
+:is(.tile,.ucard,.hcard,.pcard,.urow,.ev,.kp button,.bar,.chip,.back,.btn,.link,#nav a,.months button,#mclose):active{transform:scale(.97);transition-duration:60ms}
+}
+/* Reduced motion: keep fades and colour changes, drop movement and scaling */
+@media (prefers-reduced-motion:reduce){
+*,*::before,*::after{transition-property:opacity,visibility,background-color,color,border-color!important}
+:is(.tile,.ucard,.hcard,.pcard,.urow,.ev,.kp button,.bar,.chip,.back,.btn,.link,#nav a,.months button,#mclose):active{opacity:.75;transition-duration:60ms}
+#mbox{transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:sticky;top:0;z-index:20;background:rgba(18,48,122,.75);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);color:#fff}
+#top .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+#top .brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;flex:none}
+#top .brand img{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}
+#nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+#nav a{flex:none;padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+#nav a[aria-current=page]{background:#fff;color:var(--navy)}
+@media(max-width:620px){#top .brand span{display:none}}
+</style>
+<header id="top"><div class="wrap">
+<a class="brand" href="#home"><img id="sblogo" alt=""><span>IEEE ENET'Com SB</span></a>
+<nav id="nav" aria-label="Sections">
+<a href="#home">Home</a><a href="#units">Units</a><a href="#events">Events</a><a href="#projects">Projects</a><a href="#awards">Awards</a><a href="#partners">Partners</a>
+</nav></div></header>
+
+<style>
+.view{display:none;padding-bottom:64px}.view.on{display:block;animation:vin .15s ease-out}
+@keyframes vin{from{opacity:0}}
+#hero{color:#fff;padding:clamp(24px,4vw,48px) 0 28px}
+#hero .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+#hero h1{font-size:clamp(34px,5.6vw,68px);font-weight:800;letter-spacing:-.025em}
+#hero h1 small{display:block;font-size:.55em;font-weight:600;margin-top:8px;opacity:.95}
+#hero .since{display:inline-flex;margin-top:18px;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);font-family:Unbounded,sans-serif;font-size:18px}
+#hero .lead{margin-top:16px;font-size:18px;max-width:34ch;opacity:.95}
+#hero .photo{border-radius:28px;overflow:hidden;aspect-ratio:16/10;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+#hero .photo img{width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){#hero .grid{grid-template-columns:minmax(0,1fr)}}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:-4px}
+.tile{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:18px 20px;min-height:128px;border:0;text-align:left;border-radius:var(--r);background:linear-gradient(160deg,#2f63d9,#143a9a);color:#fff;box-shadow:0 16px 30px -18px rgba(14,33,86,.8)}
+.tile .big{font-size:clamp(34px,4.4vw,52px);font-weight:800}
+.tile span:last-child{font-size:15px;opacity:.92}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main>
+<section class="view" id="v-home">
+<div id="hero"><div class="wrap grid">
+<div>
+<h1>IEEE ENET'Com<small>Student Branch</small></h1>
+<div class="since">Since 2013 · Teams Build Dreams</div>
+<p class="lead">Seven units, 399 members and more than 100 events in 2026. Tap any number to see what's behind it.</p>
+</div>
+<div class="photo"><img id="heroimg" alt="IEEE ENET'Com members gathered behind large IEEE letters"></div>
+</div></div>
+<div class="wrap">
+<div class="tiles" id="tiles"></div>
+</div>
+
+<style>
+.sec{margin-top:clamp(36px,5vw,64px)}
+.sechead{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.sechead p{max-width:60ch}
+.link{border:0;background:none;color:var(--blue);font-weight:700;padding:10px 0;min-height:44px}
+:root[data-theme=dark] .link{color:#8fb4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .link{color:#8fb4ff}}
+.growth{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2fr);gap:14px}
+.donut{padding:22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.donut .ring{width:150px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none}
+.donut .ring div{width:112px;aspect-ratio:1;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center}
+.donut .ring b{font-family:Unbounded,sans-serif;font-size:30px}
+.donut .ring small{font-size:14px;color:var(--mute);display:block;line-height:1.1}
+.donut ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.donut li{display:flex;gap:8px;align-items:center}
+.dot{width:14px;height:14px;border-radius:5px;flex:none}
+.ugrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ucard{border:0;padding:14px 14px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-height:150px}
+.ucard .lg{height:72px;width:100%;display:grid;place-items:center;background:#fff;border-radius:14px;padding:6px}
+.ucard .lg img{max-height:60px;object-fit:contain}
+.ucard b{font-family:Unbounded,sans-serif;font-size:26px}
+.ucard small{color:var(--mute);font-size:14px}
+@media(max-width:860px){.growth{grid-template-columns:minmax(0,1fr)}.ugrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="wrap sec">
+<div class="sechead"><h2>Growth and reach</h2><button class="link" data-go="units">All units →</button></div>
+<div class="growth">
+<div class="card donut"><div class="ring" id="ring"><div><span><b>41%</b><small>new<br>members</small></span></div></div>
+<ul><li><span class="dot" style="background:var(--navy)"></span><span><b>166</b> new in 2026</span></li><li><span class="dot" style="background:#9cbcf5"></span><span><b>233</b> returning</span></li><li><span class="dot" style="background:var(--orange)"></span><span><b>399</b> SB members</span></li></ul></div>
+<div class="ugrid" id="uhome"></div>
+</div>
+<p class="mute" style="margin-top:10px;font-size:14px">Unit counts are society memberships, so one student can belong to several units.</p>
+</div>
+
+<style>
+.hl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.hcard{border:0;padding:0;overflow:hidden;position:relative;aspect-ratio:4/3;border-radius:var(--r);color:#fff;text-align:left}
+.hcard img{width:100%;height:100%;object-fit:cover}
+.hcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(8,22,58,.85))}
+.hcard div{position:absolute;left:16px;right:16px;bottom:12px;z-index:1;display:flex;justify-content:space-between;align-items:end;gap:8px}
+.hcard b{font-family:Unbounded,sans-serif;font-size:28px}
+.hcard span{font-weight:700;font-size:17px}
+@media(max-width:860px){.hl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="wrap sec">
+<div class="sechead"><h2>Highlights</h2><p class="mute">Attendance from the poster. Tap a photo for the story.</p></div>
+<div class="hl" id="hl"></div>
+</div>
+
+<style>
+.mix{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+.bars{padding:22px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.5em;align-items:center;gap:12px;border:0;background:none;padding:4px 0;text-align:left;min-height:44px}
+.bar i{display:block;height:22px;border-radius:999px;background:linear-gradient(90deg,#2f63d9,#7fa7f2)}
+.bar b{font-family:Unbounded,sans-serif}
+.fmt{padding:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:center}
+.fmt div{text-align:center}.fmt b{font-family:Unbounded,sans-serif;font-size:clamp(28px,3.4vw,42px);display:block;color:var(--navy)}
+:root[data-theme=dark] .fmt b{color:#8fb4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fmt b{color:#8fb4ff}}
+.kp{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kp button{border:0;text-align:left;padding:20px;display:flex;flex-direction:column;gap:2px}
+.kp .big{font-size:clamp(32px,4vw,48px);font-weight:800;color:var(--orange)}
+@media(max-width:860px){.mix{grid-template-columns:minmax(0,1fr)}.kp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.bar{grid-template-columns:7.5em minmax(0,1fr) 2.2em;font-size:14px}}
+</style>
+<div class="wrap sec">
+<div class="sechead"><h2>More than 100 events, every kind</h2><button class="link" data-go="events">Open the event timeline →</button></div>
+<div class="mix">
+<div class="card bars" id="mixbars"></div>
+<div class="card fmt"><div><b>49</b>In person</div><div><b>48</b>Online</div><div><b>3</b>Hybrid</div></div>
+<div class="kp">
+<button class="card" data-go="partners"><span class="big">62%</span><span>of events co-organised</span><span class="mute">See who we built them with →</span></button>
+<button class="card" data-go="events"><span class="big">42</span><span>average participants per event</span><span class="mute">Browse the events →</span></button>
+<button class="card" data-go="partners"><span class="big">+12</span><span>event partners</span><span class="mute">Meet the partners →</span></button>
+</div></div>
+<p class="mute" style="margin-top:10px;font-size:14px">Breakdown of the 100 events on the poster. The timeline lists all 105 events in the activity register.</p>
+</div>
+
+<style>
+.pstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pcard{border:0;padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.pcard .im{aspect-ratio:16/10;background:linear-gradient(160deg,#e9f0ff,#c9dafb);display:grid;place-items:center;overflow:hidden}
+.pcard .im img{width:100%;height:100%;object-fit:contain}
+.pcard .im .ph{font-family:Unbounded,sans-serif;font-size:44px;color:#fff;width:100%;height:100%;display:grid;place-items:center}
+.pcard div.t{padding:14px 16px 16px;display:grid;gap:4px}
+.pcard .tag{font-size:14px;color:var(--orange);font-weight:700}
+@media(max-width:860px){.pstrip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="wrap sec">
+<div class="sechead"><h2>Projects we built</h2><button class="link" data-go="projects">All projects →</button></div>
+<div class="pstrip" id="phome"></div>
+</div>
+</section>
+
+<style>
+.ph{padding:clamp(28px,4vw,48px) 0 20px;color:#fff}
+.ph h1{font-size:clamp(32px,4.6vw,52px);font-weight:800}
+.ph p{margin-top:10px;max-width:62ch;font-size:17px;opacity:.95}
+.ulist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.urow{border:0;text-align:left;padding:18px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.urow .lg{background:#fff;border-radius:14px;height:84px;display:grid;place-items:center;padding:8px}
+.urow .lg img{max-height:68px;object-fit:contain}
+.urow h3{margin-bottom:4px}
+.urow .st{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.urow .st b{font-family:Unbounded,sans-serif;font-size:18px}
+@media(max-width:760px){.ulist{grid-template-columns:minmax(0,1fr)}.urow{grid-template-columns:84px minmax(0,1fr)}.urow .lg{height:64px}}
+</style>
+<section class="view" id="v-units">
+<div class="ph"><div class="wrap"><h1>Our units</h1><p>The Student Branch and its six chapters and affinity group. Each one runs its own program and joins the others for the big events.</p></div></div>
+<div class="wrap ulist" id="ulist"></div>
+</section>
+
+<style>
+.uhead{color:#fff;padding:clamp(24px,4vw,44px) 0 26px}
+.uhead .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.uhead .lg{background:#fff;border-radius:20px;padding:12px;width:min(240px,32vw);display:grid;place-items:center}
+.uhead .lg img{max-height:110px;object-fit:contain}
+.uhead h1{font-size:clamp(26px,3.8vw,44px);font-weight:800}
+.uhead p{margin-top:10px;max-width:56ch;font-size:17px;opacity:.95}
+.back{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:10px 16px;margin-bottom:16px;font-weight:600;min-height:44px}
+.ustats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:-6px}
+.ustats div{padding:18px 20px}.ustats b{font-family:Unbounded,sans-serif;font-size:clamp(26px,3.4vw,40px);display:block}
+.ucols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.box{padding:20px 22px}.box h3{margin-bottom:12px}
+.flag{display:grid;gap:10px}.flag div{padding:12px 14px;border-radius:14px;background:light-dark(#eef3fd,#1a3570)}
+.flag b{display:block}
+.lead dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px}
+.lead dt{color:var(--mute)}.lead dd{margin:0;font-weight:600}
+@media(max-width:760px){.uhead .wrap,.ucols{grid-template-columns:minmax(0,1fr)}.uhead .lg{width:200px}.ustats{grid-template-columns:repeat(3,minmax(0,1fr))}.ustats div{padding:14px}}
+</style>
+<section class="view" id="v-unit"><div id="unitbody"></div></section>
+
+<style>
+.ctl{display:grid;gap:12px;padding:18px 20px;position:sticky;top:72px;z-index:5;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+@media (prefers-reduced-transparency:reduce){#top{background:var(--navy);-webkit-backdrop-filter:none;backdrop-filter:none}.ctl{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){#top{background:var(--navy);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:2px solid #fff}.ctl{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border:2px solid var(--ink)}.card{outline:1px solid var(--mute);outline-offset:-1px}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;font-weight:600}
+.chip[aria-pressed=true]{background:light-dark(var(--navy),#eef3ff);color:light-dark(#fff,#0e2156);border-color:light-dark(var(--navy),#eef3ff)}
+#q{font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;width:100%}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:120px;padding:16px 20px 0;margin-top:14px}
+.months button{border:0;background:none;padding:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:14px;color:var(--mute)}
+.months i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:#9cbcf5;min-height:3px}
+.months button[aria-pressed=true] i{background:var(--orange)}
+.months b{font-size:14px;color:var(--ink)}
+.evlist{display:grid;gap:22px;margin-top:18px}
+.mon h3{margin:0 0 10px;font-size:20px}
+.evg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ev{border:0;text-align:left;padding:14px 16px;display:grid;gap:6px;align-content:start;border-left:6px solid var(--c,#2563eb)}
+.ev .d{font-size:14px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}
+.ev .n{font-weight:700;line-height:1.3}
+.pill{display:inline-block;font-size:14px;font-weight:700;padding:2px 9px;border-radius:999px;background:light-dark(#eef3fd,#1a3570);color:var(--ink)}
+.cnt{font-size:15px;color:var(--mute)}
+@media(max-width:600px){.ctl{position:static}.months{gap:3px;padding:12px 10px 0}}
+</style>
+<section class="view" id="v-events">
+<div class="ph"><div class="wrap"><h1>2026, event by event</h1><p>Every activity the units reported in the 2026 activity register and vTools, from February to December. Filter by unit, type or month and tap an event for details.</p></div></div>
+<div class="wrap">
+<div class="card ctl">
+<input id="q" type="search" placeholder="Search events, e.g. bootcamp, school, AI" aria-label="Search events">
+<div class="chips" id="fu" aria-label="Unit filter"></div>
+<div class="chips" id="fc" aria-label="Type filter"></div>
+</div>
+<div class="card months" id="months" aria-label="Events per month"></div>
+<p class="cnt" id="cnt" style="margin-top:14px"></p>
+<div class="evlist" id="evlist"></div>
+</div>
+</section>
+
+<style>
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.plist .pcard .t p{font-size:15px}
+.tech{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+</style>
+<section class="view" id="v-projects">
+<div class="ph"><div class="wrap"><h1>Projects</h1><p>What our members designed and built in 2026: three of them took Africa or Tunisia Section prizes. Tap a project for the team and the tech.</p></div></div>
+<div class="wrap"><div class="plist" id="plist"></div>
+<p class="mute" style="margin-top:14px;font-size:14px">The poster counts 8 projects in 2026; 7 are documented here so far.</p></div>
+</section>
+
+<style>
+.alist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.aw{padding:18px 20px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start}
+.aw .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.aw .ic svg{width:28px;height:28px}
+.aw b{display:block;line-height:1.3}
+.aw span{font-size:14px;color:var(--mute)}
+.ach{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.ach div{padding:20px}.ach .big{font-size:clamp(30px,3.6vw,44px);color:var(--orange);font-weight:800}
+@media(max-width:760px){.ach{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-awards">
+<div class="ph"><div class="wrap"><h1>13 awards in 2026</h1><p>Recognition for the Branch and its units from IEEE Region 8, the societies and the Tunisia Section.</p></div></div>
+<div class="wrap">
+<div class="ach">
+<div class="card"><span class="big">1st</span><p>IEEE IAS IPCSD Africa with Solarize, then presented at PowerAfrica in Nairobi</p></div>
+<div class="card"><span class="big">3rd</span><p>IEEE IES Hubs &amp; Nodes Africa with Aero-Sanitize AI</p></div>
+<div class="card"><span class="big">223</span><p>participants in 88 teams at IEEEXtreme 20.0</p></div>
+</div>
+<div class="alist" id="alist"></div></div>
+</section>
+
+<style>
+.feee{padding:22px;margin-bottom:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:center}
+.feee img{border-radius:16px;aspect-ratio:16/9;object-fit:cover;width:100%}
+.feee .chips span{background:light-dark(#eef3fd,#1a3570);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px}
+.pgroups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pg{padding:18px 20px}.pg h3{margin-bottom:10px}
+.pg ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pg li b{display:block;line-height:1.3}.pg li span{font-size:14px;color:var(--mute)}
+@media(max-width:960px){.pgroups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.pgroups,.feee{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-partners">
+<div class="ph"><div class="wrap"><h1>Built together</h1><p>62% of our events were co-organised. These are the companies, schools, NGOs and IEEE units that worked with us in 2026.</p></div></div>
+<div class="wrap">
+<div class="card feee"><img id="feeeimg" alt="Officials on stage at the FEEE 11.0 forum"><div><h3 style="font-size:22px">FEEE 11.0, the student-industry forum</h3><p style="margin:8px 0 12px">Organized with ENET'Com: 214 participants met 9 companies at their stands.</p><div class="chips" id="feee"></div></div></div>
+<div class="pgroups" id="pgroups"></div>
+</div>
+</section>
+</main>
+
+<style>
+#foot{background:var(--navy);color:#fff;padding:32px 0;margin-top:20px}
+#foot .wrap{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+#foot .big{font-size:22px}
+#foot a{color:#fff;font-weight:600}
+</style>
+<footer id="foot"><div class="wrap">
+<div><div class="big">Teams Build Dreams</div><p style="opacity:.85;margin-top:6px">Join IEEE ENET'Com Student Branch · <a href="https://enetcom.ieee.tn/">enetcom.ieee.tn</a> · enetcom@ieee.tn</p></div>
+<p style="opacity:.7;font-size:14px">Data: 2026 activity register, IEEE vTools and the SB 2026 award reports.</p>
+</div></footer>
+
+<style>
+/* The popup grows out of the tapped card and shrinks back into it; CSS transitions reverse mid-flight */
+#modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(6,16,44,.6);visibility:hidden;opacity:0;transition:opacity .22s ease,visibility 0s linear .22s}
+#modal.on{visibility:visible;opacity:1;transition:opacity .25s ease}
+#mbox{width:min(760px,100%);max-height:90vh;overflow:auto;overscroll-behavior:contain;padding:0;transform:scale(.5);transition:transform .4s cubic-bezier(.32,.72,0,1)}
+#modal.on #mbox{transform:none}
+#mbox .mi img{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:var(--r) var(--r) 0 0}
+#mbox .mc{padding:22px 24px 24px;display:grid;gap:12px}
+#mbox h2{font-size:clamp(22px,3vw,30px)}
+#mbox .meta{display:flex;gap:8px;flex-wrap:wrap}
+#mclose{position:sticky;top:10px;float:right;margin:10px 10px -54px 0;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#12307a;font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;width:max-content}
+</style>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="card" id="mbox"><button id="mclose" aria-label="Close">×</button><div id="mcont"></div></div></div>
+
+<style>
+#idle{position:fixed;inset:0;z-index:60;background:#08163a;color:#fff;cursor:pointer;visibility:hidden;opacity:0;transition:opacity .25s ease,visibility 0s linear .25s}
+#idle.on{visibility:visible;opacity:1;transition:opacity .6s ease}
+#idle img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease}
+#idle img.on{opacity:.55}
+#idle .txt{position:absolute;left:max(24px,6vw);right:max(24px,6vw);bottom:max(40px,10vh);transition:opacity .3s ease}
+#idle .txt.out{opacity:0}
+#idle .big{font-size:clamp(64px,12vw,160px);font-weight:800;color:#fff}
+#idle h2{font-size:clamp(26px,4vw,52px);margin-top:8px}
+#idle p{margin-top:18px;font-size:20px;opacity:.85}
+</style>
+<div id="idle" aria-hidden="true"><img class="idimg" alt=""><img class="idimg" alt=""><div class="txt"><div class="big" id="idn"></div><h2 id="idt"></h2><p>Tap anywhere to explore</p></div></div>
+
+<script>
+const D=/*DATA*/null;
+const A=/*ASSETS*/null;
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U={};D.units.forEach(u=>U[u.k]=u);
+const col=k=>(U[k]||U.SB).color;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fdate=s=>{if(!s)return '2026';const [y,m,d]=s.split('-').map(Number);return d+' '+MON[m-1]+' '+y};
+const unitPills=ks=>ks.map(k=>`<span class="pill" style="background:${col(k)};color:#fff">${esc((U[k]||{}).short||k)}</span>`).join(' ');
+const trophy='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
+
+$('#sblogo').src=A.l_sb;$('#heroimg').src=A.hero;$('#feeeimg').src=A.ph_feee;
+
+/* home tiles */
+const T=[['+100','Events in 2026','events'],['+13','Awards in 2026','awards'],['+8','Projects in 2026','projects'],['399','Our SB members','units']];
+$('#tiles').innerHTML=T.map(t=>`<button class="tile" data-go="${t[2]}"><span class="big">${t[0]}</span><span>${t[1]}</span></button>`).join('');
+$('#ring').style.background='conic-gradient(var(--navy) 0 41.6%,#9cbcf5 41.6% 100%)';
+$('#uhome').innerHTML=D.units.filter(u=>u.k!=='SB').map(u=>`<button class="card ucard" data-unit="${u.id}"><span class="lg"><img src="${A[u.logo]}" alt="${esc(u.name)} logo"></span><b style="color:${u.color}">${esc(u.members)}</b><small>${esc(u.mlab||'members')}</small></button>`).join('')+
+ `<button class="card ucard" data-unit="sb"><span class="lg"><img src="${A.l_sb}" alt="Student Branch logo"></span><b style="color:var(--orange)">399</b><small>SB members</small></button>`;
+const HL=[['CSTAM 3.0','581','p_cstam','572225'],['IEEE Day','149','p_ieeeday','ieeeday'],['Opening Ceremony','121','p_opening','584413'],['IEEE Xtreme 20.0','110','p_xtreme','593796']];
+$('#hl').innerHTML=HL.map(h=>`<button class="hcard" data-ev="${h[3]}"><img src="${A[h[2]]}" alt="${esc(h[0])}"><div><span>${esc(h[0])}</span><b>${h[1]}</b></div></button>`).join('');
+const MIX=[['Technical',46],['Non-technical',37],['Pre-U STEM',9],['Professional',5],['Humanitarian',3]];
+$('#mixbars').innerHTML=MIX.map(m=>`<button class="bar" data-cat="${m[0]}"><span>${m[0]}</span><i style="width:${m[1]/46*100}%"></i><b>${m[1]}</b></button>`).join('');
+
+/* projects */
+const pimg=(p,i)=>p.img?`<img src="${A[p.img]}" alt="${esc(p.name)}">`:`<span class="ph" style="background:${col(p.unit[0])}">${esc(p.name.split(' ').map(w=>w[0]).join('').slice(0,2))}</span>`;
+const pcard=(p,i,long)=>`<button class="card pcard" data-proj="${i}"><span class="im">${pimg(p)}</span><div class="t"><h3>${esc(p.name)}</h3><span class="tag">${esc(p.tag)}</span>${long?`<p>${esc(p.desc.split('. ')[0])}.</p><div class="tech">${unitPills(p.unit)}</div>`:''}</div></button>`;
+$('#phome').innerHTML=D.projects.slice(0,4).map((p,i)=>pcard(p,i)).join('');
+$('#plist').innerHTML=D.projects.map((p,i)=>pcard(p,i,1)).join('');
+
+/* awards */
+$('#alist').innerHTML=D.awards.map(a=>`<div class="card aw"><span class="ic" style="background:${col(a[1])}">${trophy}</span><div><b>${esc(a[0])}</b><span>${esc(a[2])} · ${esc((U[a[1]]||{}).short||a[1])}</span></div></div>`).join('');
+
+/* partners */
+$('#feee').innerHTML=D.feee.map(f=>`<span>${esc(f)}</span>`).join('');
+const PG=['Industry','Academic','IEEE','NGO','Community'];
+const grp={};D.partners.forEach(p=>{const g=p[1]==='Community'?'NGO':p[1];(grp[g]=grp[g]||[]).push(p)});
+const PGN={Industry:'Industry',Academic:'Schools and universities',IEEE:'IEEE units',NGO:'NGOs and community'};
+$('#pgroups').innerHTML=['Industry','Academic','IEEE','NGO'].map(g=>`<div class="card pg"><h3>${PGN[g]}</h3><ul>${(grp[g]||[]).map(p=>`<li><b>${esc(p[0])}</b><span>${esc(p[2])}</span></li>`).join('')}</ul></div>`).join('');
+
+/* units list */
+const evOf=k=>D.events.filter(e=>e.units.includes(k));
+$('#ulist').innerHTML=D.units.map(u=>`<button class="card urow" data-unit="${u.id}"><span class="lg"><img src="${A[u.logo]}" alt=""></span><span><h3>${esc(u.name)}</h3><span class="mute">${esc(u.focus)}</span><span class="st"><span><b style="color:${u.color}">${esc(u.members)}</b> ${esc(u.mlab||'members')}</span><span><b style="color:${u.color}">${evOf(u.k).length}</b> events</span></span></span></button>`).join('');
+
+/* unit page */
+function unitPage(id){
+ const u=D.units.find(x=>x.id===id);if(!u)return go('units');
+ const ev=evOf(u.k);const pr=D.projects.map((p,i)=>[p,i]).filter(([p])=>p.unit.includes(u.k));
+ const aw=D.awards.filter(a=>a[1]===u.k);
+ const imgs=ev.filter(e=>e.img);
+ $('#unitbody').innerHTML=`<div class="uhead" style="background:linear-gradient(135deg,${u.color},#12307a)"><div class="wrap"><div><button class="back" data-go="units">← All units</button><h1>${esc(u.name)}</h1><p>${esc(u.focus)}</p></div><div class="lg"><img src="${A[u.logo]}" alt="${esc(u.name)} logo"></div></div></div>
+ <div class="wrap"><div class="ustats"><div class="card"><b style="color:${u.color}">${esc(u.members)}</b>${esc(u.mlab||'members')}</div><div class="card"><b style="color:${u.color}">${ev.length}</b>events in 2026</div><div class="card"><b style="color:${u.color}">${pr.length} · ${aw.length}</b>projects · awards</div></div>
+ <div class="ucols"><div class="card box"><h3>Flagship work</h3><div class="flag">${u.flag.map(f=>`<div><b>${esc(f[0])}</b>${esc(f[1])}</div>`).join('')}</div></div>
+ <div class="card box lead"><h3>Team 2026</h3><dl>${u.lead.map(l=>`<dt>${esc(l[0])}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl>${u.since?`<p class="mute" style="margin-top:12px">Founded ${esc(u.since)}</p>`:''}</div></div>
+ ${pr.length?`<div class="sec"><div class="sechead"><h2>Projects</h2></div><div class="pstrip">${pr.map(([p,i])=>pcard(p,i)).join('')}</div></div>`:''}
+ ${aw.length?`<div class="sec"><div class="sechead"><h2>Awards</h2></div><div class="alist">${aw.map(a=>`<div class="card aw"><span class="ic" style="background:${u.color}">${trophy}</span><div><b>${esc(a[0])}</b><span>${esc(a[2])}</span></div></div>`).join('')}</div></div>`:''}
+ <div class="sec"><div class="sechead"><h2>Events in 2026</h2><button class="link" data-filter="${u.k}">See on the timeline →</button></div><div class="evg">${ev.map(evCard).join('')}</div></div></div>`;
+}
+function evCard(e){return `<button class="card ev" style="--c:${col(e.units.find(k=>k!=='SB')||'SB')}" data-ev="${esc(e.id)}"><span class="d"><span>${fdate(e.date)}</span><span>${e.online?'Online':esc(e.loc||'')}</span></span><span class="n">${esc(e.name)}</span><span><span class="pill">${esc(e.cat)}</span> ${unitPills(e.units)}</span></button>`}
+
+/* events explorer */
+const F={u:'all',c:'all',m:-1,q:''};
+const UK=['all','SB','CS','WIE','CAS','EMBS','IAS','IES-PES','RAS'];
+const CK=['all','Technical','Non-technical','Pre-U STEM','Professional','Humanitarian'];
+function chips(){
+ $('#fu').innerHTML=UK.map(k=>`<button class="chip" data-fu="${k}" aria-pressed="${F.u===k}">${k==='all'?'All units':esc(U[k].short)}</button>`).join('');
+ $('#fc').innerHTML=CK.map(k=>`<button class="chip" data-fc="${k}" aria-pressed="${F.c===k}">${k==='all'?'All types':k}</button>`).join('');
+}
+function list(){
+ chips();
+ const q=F.q.toLowerCase();
+ const base=D.events.filter(e=>(F.u==='all'||e.units.includes(F.u))&&(F.c==='all'||e.cat===F.c)&&(!q||(e.name+' '+e.desc+' '+e.loc).toLowerCase().includes(q)));
+ const per=MON.map((_,i)=>base.filter(e=>e.date&&+e.date.slice(5,7)===i+1).length);const mx=Math.max(1,...per);
+ $('#months').innerHTML=per.map((n,i)=>`<button data-m="${i}" aria-pressed="${F.m===i}" aria-label="${MON[i]}: ${n} events"><b>${n||''}</b><i style="height:${n/mx*70}%"></i>${MON[i][0]}<span style="position:absolute;left:-9999px">${MON[i]}</span></button>`).join('');
+ const sh=F.m<0?base:base.filter(e=>e.date&&+e.date.slice(5,7)===F.m+1);
+ $('#cnt').textContent=`${sh.length} event${sh.length===1?'':'s'} shown`+(F.m>=0?` in ${MON[F.m]}`:'')+(F.u!=='all'?` · ${U[F.u].short}`:'')+(F.c!=='all'?` · ${F.c}`:'');
+ const by={};sh.forEach(e=>{const k=e.date?e.date.slice(0,7):'z';(by[k]=by[k]||[]).push(e)});
+ $('#evlist').innerHTML=Object.keys(by).sort().map(k=>`<div class="mon"><h3>${k==='z'?'Date to confirm':MON[+k.slice(5,7)-1]+' 2026'}</h3><div class="evg">${by[k].map(evCard).join('')}</div></div>`).join('')||'<p class="mute">No events match. Clear a filter to see more.</p>';
+}
+$('#q').addEventListener('input',e=>{F.q=e.target.value;list()});
+
+/* modal */
+const EXTRA={ieeeday:{name:'IEEE Day 2026',date:'',loc:'ENET\'Com and Sfax',cat:'Non-technical',units:['SB','CS','WIE','CAS','EMBS','IAS','IES-PES','RAS'],img:'p_ieeeday',
+ desc:"149 people celebrated IEEE Day with the Branch, together with the Tarkiz Project Incubator and the Tunisian Scouts, Chihia Group. Every unit joined in: Hard Rand, the AI, IoT, Robotics and Web Development bootcamp finals, NEXUS, school visits and online sessions. The Branch received the IEEE Day 2026 Tunisia Section Outstanding Contribution Recognition.",people:149}};
+function openEv(id,from){
+ const e=D.events.find(x=>x.id===id)||EXTRA[id];if(!e)return;
+ const hp=HL.find(h=>h[3]===id);const img=e.img||(hp&&hp[2]);
+ $('#mcont').innerHTML=`${img?`<div class="mi"><img src="${A[img]}" alt=""></div>`:''}<div class="mc"><div class="meta"><span class="pill">${esc(e.cat)}</span>${unitPills(e.units)}</div><h2 id="mt">${esc(e.name)}</h2><p class="mute">${fdate(e.date)} · ${e.online?'Online':esc(e.loc||'')}${hp?` · <b>${hp[1]}</b> attendees`:(e.people?` · <b>${e.people}</b> participants`:'')}</p><p>${esc(e.desc)}</p>${e.link?`<a class="btn" href="${esc(e.link)}" target="_blank" rel="noopener">Event page on IEEE vTools</a>`:''}</div>`;
+ showModal(from);
+}
+function openProj(i,from){
+ const p=D.projects[i];
+ $('#mcont').innerHTML=`<div class="mi" style="background:linear-gradient(160deg,#e9f0ff,#c9dafb)">${p.img?`<img src="${A[p.img]}" alt="" style="object-fit:contain;aspect-ratio:16/8">`:''}</div><div class="mc"><div class="meta">${unitPills(p.unit)}<span class="pill">${esc(p.status)}</span></div><h2 id="mt">${esc(p.name)}</h2><p style="color:var(--orange);font-weight:700">${esc(p.tag)}</p><p>${esc(p.desc)}</p><p><b>Team:</b> ${esc(p.team)}</p><div class="tech">${p.tech.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div>${p.link?`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">${p.link.includes('github')?'Code on GitHub':'Try it live'}</a>`:''}</div>`;
+ showModal(from);
+}
+let lastFocus=null;
+const BG=['#top','main','#foot'];
+const isOpen=()=>$('#modal').classList.contains('on');
+function showModal(from){
+ const box=$('#mbox');box.scrollTop=0;
+ if(!isOpen()){
+  /* anchor the zoom on the tapped card (offsetLeft/Top ignore the current scale) */
+  if(from&&from.getBoundingClientRect){const r=from.getBoundingClientRect();box.style.transformOrigin=`${r.left+r.width/2-box.offsetLeft}px ${r.top+r.height/2-box.offsetTop}px`}
+  else box.style.transformOrigin='50% 50%';
+  lastFocus=from||document.activeElement;
+ }
+ BG.forEach(s=>$(s).inert=true);
+ $('#modal').classList.add('on');$('#mclose').focus();
+}
+function hideModal(){
+ if(!isOpen())return;
+ $('#modal').classList.remove('on');BG.forEach(s=>$(s).inert=false);
+ lastFocus&&lastFocus.focus({preventScroll:true});
+}
+$('#mclose').addEventListener('click',hideModal);
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')hideModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideModal()});
+
+/* routing */
+const VIEWS=['home','units','events','projects','awards','partners'];
+function go(h){location.hash=h}
+function route(){
+ const h=(location.hash||'#home').slice(1);
+ let v=h.startsWith('unit-')?'unit':(VIEWS.includes(h)?h:'home');
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',false));
+ const navk=v==='unit'?'units':v;const na=document.querySelector(`#nav a[href="#${navk}"]`);if(na)na.setAttribute('aria-current','page');
+ if(v==='unit')unitPage(h.slice(5));
+ if(v==='events')list();
+ hideModal();window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-go],[data-unit],[data-ev],[data-proj],[data-fu],[data-fc],[data-m],[data-cat],[data-filter]');if(!t)return;
+ const d=t.dataset;
+ if(d.go)go(d.go);
+ else if(d.unit)go('unit-'+d.unit);
+ else if(d.ev)openEv(d.ev,t);
+ else if(d.proj)openProj(+d.proj,t);
+ else if(d.fu){F.u=d.fu;list()}
+ else if(d.fc){F.c=d.fc;list()}
+ else if(d.m){const m=+d.m;F.m=F.m===m?-1:m;list()}
+ else if(d.cat){F.c=d.cat;F.u='all';F.m=-1;go('events');list()}
+ else if(d.filter){F.u=d.filter;F.c='all';F.m=-1;go('events');list()}
+});
+
+/* idle slideshow for the booth */
+const S=[['hero','399','members, seven units, one Branch'],['p_cstam','581','participants at CSTAM 3.0'],['p_ieeeday','149','celebrated IEEE Day 2026'],['ph_t4h','100','attendees at Tech4Health 2.0'],['p_xtreme','223','coders in 88 teams at IEEEXtreme 20.0'],['ph_iasday','13','awards in 2026'],['ph_aiboot','105','events listed for 2026'],['p_opening','166','new members this year'],['ph_feee','9','companies at FEEE 11.0']];
+let idleT,slideT,swapT,si=0,cur=0;
+const IM=[...document.querySelectorAll('#idle .idimg')];
+const idleOn=()=>$('#idle').classList.contains('on');
+/* cross-fade: text fades out, next photo fades in under the old one, then the new text fades in */
+function slide(first){
+ const s=S[si++%S.length],nx=IM[cur^1],tx=$('#idle .txt');
+ nx.src=A[s[0]];
+ const show=()=>{nx.classList.add('on');IM[cur].classList.remove('on');cur^=1;$('#idn').textContent=s[1];$('#idt').textContent=s[2];tx.classList.remove('out')};
+ if(first){show();return}
+ tx.classList.add('out');
+ (nx.decode?nx.decode():Promise.resolve()).catch(()=>{}).then(()=>{swapT=setTimeout(show,300)});
+}
+function startIdle(){hideModal();$('#idle').classList.add('on');slide(true);slideT=setInterval(slide,7000)}
+function arm(){clearTimeout(idleT);idleT=setTimeout(startIdle,90000)}
+/* leaving the slideshow always lands the next visitor on a clean Home page */
+function stopIdle(){
+ if(!idleOn())return;
+ $('#idle').classList.remove('on');clearInterval(slideT);clearTimeout(swapT);
+ F.u='all';F.c='all';F.m=-1;F.q='';$('#q').value='';
+ if(location.hash&&location.hash!=='#home')go('home');else route();
+ arm();
+}
+/* any input while the slideshow is off restarts the countdown */
+['pointerdown','keydown','wheel'].forEach(ev=>document.addEventListener(ev,()=>{if(!idleOn())arm()},{passive:true}));
+/* while it is on, the overlay handles its own tap, so the touch never falls through to a card */
+$('#idle').addEventListener('click',stopIdle);
+document.addEventListener('keydown',()=>{if(idleOn())stopIdle()});
+document.addEventListener('wheel',()=>{if(idleOn())stopIdle()},{passive:true});
+document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
+arm();
+route();
+}
+</script>
+</body>
+</html>
